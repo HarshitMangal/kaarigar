@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Home - Kaarigar</title>
+  <link rel="icon" href="/k.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dash.css" />
+</head>
+<body>
+
+<div class="shell">
+  <aside class="rail">
+    <a class="logo" href="/" aria-label="Kaarigar home"><span>kaarigar</span></a>
+    <nav class="rail-nav" id="rail-nav" aria-label="App"></nav>
+    <div class="rail-user">
+      <span id="user-line">Loading</span>
+      <button id="logout" type="button">Log out</button>
+    </div>
+  </aside>
+
+  <main class="flow" id="flow" aria-live="polite"></main>
+
+  <aside class="panel" id="panel"></aside>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/dash.js" defer></script>
+</body>
+</html>

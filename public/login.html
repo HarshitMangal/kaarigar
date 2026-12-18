@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Log in - Kaarigar</title>
+  <link rel="icon" href="/k.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/auth.css" />
+</head>
+<body>
+
+<main class="auth-shell">
+  <section class="auth-main">
+    <a class="logo" href="/" aria-label="Kaarigar home"><span>kaarigar</span></a>
+
+    <div class="auth-box">
+      <!-- step 1: phone -->
+      <form id="step-phone" class="step" novalidate>
+        <h1 class="auth-title">Log in with WhatsApp</h1>
+        <p class="auth-sub">We send a 6-digit code to your WhatsApp. No password to remember.</p>
+        <div class="field">
+          <label for="phone">WhatsApp number</label>
+          <div class="phone"><span class="cc">+91</span><input id="phone" name="phone" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" maxlength="11" autofocus /></div>
+          <p class="err" id="phone-err"></p>
+        </div>
+        <button class="btn" type="submit" id="send">Send code</button>
+        <p class="auth-fine">New here? Logging in creates your account. <a class="ul" href="/#book">Or book a free class first</a>.</p>
+      </form>
+
+      <!-- step 2: code -->
+      <form id="step-code" class="step" novalidate hidden>
+        <h1 class="auth-title">Enter the code</h1>
+        <p class="auth-sub">Sent to <b id="sent-to"></b> on WhatsApp. <button type="button" class="link-btn" id="change">Change number</button></p>
+        <div class="otp" id="otp" role="group" aria-label="6-digit code">
+          <input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Digit 1" />
+          <input inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+          <input inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+          <span class="otp-gap" aria-hidden="true"></span>
+          <input inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+          <input inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+          <input inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+        </div>
+        <p class="err" id="code-err"></p>
+        <button class="btn" type="submit" id="verify">Log in</button>
+        <p class="auth-fine"><button type="button" class="link-btn" id="resend" disabled>Resend code</button> <span id="resend-in" class="mono"></span></p>
+        <p class="dev-note" id="dev-note" hidden><b>Test mode.</b> WhatsApp delivery is switched off on this server, so the code is shown on the right.</p>
+      </form>
+    </div>
+
+    <p class="auth-foot">Codes expire in 5 minutes. We never ask for your code on a call.</p>
+  </section>
+
+  <aside class="auth-side" id="auth-side">
+    <div class="side-in">
+    <p class="side-line"><span>Pick up</span><span>where you</span><span>left off.</span></p>
+    <ol class="side-steps">
+      <li><b>1</b><span>Type your WhatsApp number</span></li>
+      <li><b>2</b><span>A 6-digit code lands in your chat</span></li>
+      <li><b>3</b><span>You are back at your bench</span></li>
+    </ol>
+    <div class="side-msg" id="ps-body" aria-live="polite"><p class="ps-wait" id="ps-wait">Waiting for your number</p></div>
+    </div>
+  </aside>
+</main>
+
+<script src="/pixel.js" defer></script>
+<script src="/login.js" defer></script>
+<script>addEventListener("DOMContentLoaded", () => { const s = document.getElementById("auth-side"); if (!(s && matchMedia("(min-width: 940px)").matches && window.kPixels && kPixels(s, "/img/sky2.jpg"))) s.classList.add("nofx"); document.body.classList.add("in"); });</script>
+</body>
+</html>

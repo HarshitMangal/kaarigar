@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kaarigar - Learn to code like a craftsman, in Hinglish</title>
+  <meta name="description" content="Live coding courses taught in Hinglish. Full-Stack, Python and Data, DSA, AI Engineering and Young Coders. Weekly code reviews and a mentor on WhatsApp. First class free." />
+  <link rel="icon" href="/k.svg" type="image/svg+xml" />
+  <link rel="preload" as="image" href="/img/sky.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/site.css" />
+</head>
+<body class="loading">
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="ld-ring"><svg viewBox="0 0 24 24"><path d="M8 4 3 12l5 8M16 4l5 8-5 8"/></svg><svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6zM12 9 3 18l3 3 9-9"/></svg><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z"/></svg><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 10l3 2-3 2M12 15h5"/></svg><svg viewBox="0 0 24 24"><path d="M3 16 16 3l5 5L8 21zM8 11l2 2M11 8l2 2M14 5l2 2"/></svg><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg><svg viewBox="0 0 24 24"><path d="M9 3C6 3 7 8 6 10s-2 2-2 2 1 0 2 2 0 7 3 7M15 3c3 0 2 5 3 7s2 2 2 2-1 0-2 2 0 7-3 7"/></svg><svg viewBox="0 0 24 24"><path d="M9 3 7 21M17 3l-2 18M4 9h17M3 15h17"/></svg><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+  <div class="ld-m"></div>
+  <p class="ld-count"><span id="ld-n">00</span><i>building</i></p>
+</div>
+
+
+<header class="top" id="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="Kaarigar home">kaarigar</a>
+    <a class="top-book" href="#book">Book a free class</a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span><span>Close</span></button>
+  </div>
+</header>
+<div class="menu pic" id="menu" inert>
+  <nav class="menu-nav" aria-label="Main">
+    <a href="#story"><i>01</i>Story</a>
+    <a href="#reel"><i>02</i>Showreel</a>
+    <a href="#courses"><i>03</i>Courses</a>
+    <a href="#week"><i>04</i>The week</a>
+    <a href="#faq"><i>05</i>Questions</a>
+  </nav>
+  <div class="menu-side">
+    <a href="#book">Book a free class</a>
+    <a href="/login">Student log in</a>
+    <a data-wa="Hi Kaarigar!">WhatsApp +91 97856 71635</a>
+    <span>Jaipur, India</span>
+  </div>
+</div>
+
+<main>
+<!-- ============ OPENING ============ -->
+<section class="open pic">
+  <canvas class="scene" id="scene" aria-hidden="true"></canvas>
+  <h1 class="display g">
+    <span class="ln"><span>Learn to code</span></span>
+    <span class="ln"><span>like a craftsman.</span></span>
+    <span class="ln"><span>In Hinglish<i class="pt">.</i></span></span>
+  </h1>
+
+  <div class="g open-row">
+
+    <p class="lede rise">India's live coding school where programming is taught as a craft. No rote learning. You build real things, and a mentor reads your code line by line.</p>
+
+    <div class="book rise" id="book">
+      <form id="lead-form" novalidate>
+        <div class="book-head">
+          <h2>Book a free 1-hour live class</h2>
+          <p class="mono">Next: Saturday, 11 AM IST</p>
+        </div>
+        <div class="book-fields">
+          <div class="field">
+            <label for="f-name">Name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" />
+            <p class="err" data-for="name"></p>
+          </div>
+          <div class="field">
+            <label for="f-phone">WhatsApp number</label>
+            <div class="phone"><span>+91</span><input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" /></div>
+            <p class="err" data-for="phone"></p>
+          </div>
+          <div class="field">
+            <label for="f-track">Track</label>
+            <select id="f-track" name="track"><option value="">Select a track</option></select>
+            <p class="err" data-for="track"></p>
+          </div>
+          <button class="btn btn-wide submit" type="submit">Claim free slot</button>
+          <p class="form-status" role="status"></p>
+          <p class="fine">The class link comes on WhatsApp. Reply STOP anytime.</p>
+        </div>
+      </form>
+
+      <div class="booked" id="booked" hidden>
+        <div class="book-head">
+          <h2>You're booked</h2>
+          <p class="mono">Saturday, 11 AM IST</p>
+        </div>
+        <div class="book-fields">
+          <p>We just sent this to <b id="booked-to"></b> on WhatsApp:</p>
+          <p class="sent" id="preview-text"></p>
+          <a class="btn btn-wide" id="open-wa" target="_blank" rel="noopener">Open WhatsApp and say hi</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STORY ============ -->
+<section class="story" id="story">
+  <div class="g">
+    <p class="story-word"><b>kaarigar</b> (n.) a craftsman. Someone who learned by making.</p>
+    <p class="story-big" id="story-big">Nobody becomes a carpenter by watching chairs. You sit at the bench next to someone better, and you make a bad chair. Then a less bad one<i class="pt">.</i></p>
+    <div class="story-end io">
+      <p>We teach code the same way. You write it, a working engineer reads it line by line, and you write it again. No slides to memorise, no MCQs. In the language you actually think in.</p>
+      <a class="link" href="#courses">See the five tracks</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SHOWREEL ============ -->
+<section class="reel" id="reel">
+  <header class="g reel-head">
+    <h2>Off the bench.</h2>
+    <p>Real projects, shipped and live. This is the level we build towards.</p>
+  </header>
+  <div class="reel-row" data-dir="1"><div class="reel-track"><figure><img src="/img/reel/junksnap.webp" alt="JunkSnap" loading="lazy" decoding="async" /><figcaption>JunkSnap</figcaption></figure><figure><img src="/img/reel/livon.webp" alt="Livon" loading="lazy" decoding="async" /><figcaption>Livon</figcaption></figure><figure><img src="/img/reel/saathi.webp" alt="Saathi" loading="lazy" decoding="async" /><figcaption>Saathi</figcaption></figure><figure><img src="/img/reel/formdash.webp" alt="FormDash" loading="lazy" decoding="async" /><figcaption>FormDash</figcaption></figure><figure><img src="/img/reel/typereal.webp" alt="TypeReal" loading="lazy" decoding="async" /><figcaption>TypeReal</figcaption></figure><figure><img src="/img/reel/stic.webp" alt="STIC" loading="lazy" decoding="async" /><figcaption>STIC</figcaption></figure></div></div>
+  <div class="reel-row" data-dir="-1"><div class="reel-track"><figure><img src="/img/reel/spider-man.webp" alt="Spider-Man" loading="lazy" decoding="async" /><figcaption>Spider-Man</figcaption></figure><figure><img src="/img/reel/menthub.webp" alt="MentHub" loading="lazy" decoding="async" /><figcaption>MentHub</figcaption></figure><figure><img src="/img/reel/adarag.webp" alt="AdaRAG" loading="lazy" decoding="async" /><figcaption>AdaRAG</figcaption></figure><figure><img src="/img/reel/contrib-console.webp" alt="Contrib Console" loading="lazy" decoding="async" /><figcaption>Contrib Console</figcaption></figure><figure><img src="/img/reel/tcursor.webp" alt="TCursor" loading="lazy" decoding="async" /><figcaption>TCursor</figcaption></figure></div></div>
+
+  <!-- the 24 weeks: a straight line you walk sideways while the section stays locked -->
+  <div class="lc" id="lc">
+    <div class="lc-pin">
+      <div class="g hz-top">
+        <p class="hz-lab">Twenty-four weeks, start to shipped</p>
+        <p class="hz-wkn"><small>Week</small><b id="cv-n">01</b><i>/ 24</i></p>
+      </div>
+      <div class="hz" id="hz">
+        <div class="hz-track" id="hz-track">
+          <i class="hz-line"><i id="hz-fill"></i></i>
+          <article class="hz-wk" data-w="1">
+            <p class="hz-num">01</p>
+            <i class="hz-dot"></i>
+            <div class="hz-body">
+              <h3>Your first page goes live.</h3>
+              <p class="hz-desc">You open an empty file on Monday. By Friday there is a page with your name on it, on the internet, and you typed every line. It is ugly. That is the point.</p>
+              <dl><div><dt>You build</dt><dd>A personal page, deployed</dd></div><div><dt>You pick up</dt><dd>HTML, CSS</dd></div><div><dt>With your mentor</dt><dd>Your first code review. Expect about a dozen comments.</dd></div></dl>
+            </div>
+          </article>
+          <article class="hz-wk" data-w="6">
+            <p class="hz-num">06</p>
+            <i class="hz-dot"></i>
+            <div class="hz-body">
+              <h3>JavaScript stops being magic.</h3>
+              <p class="hz-desc">Buttons start doing things. You break the page nine times in one evening and learn to read the red error text instead of fearing it.</p>
+              <dl><div><dt>You build</dt><dd>A quiz game with a timer and a score</dd></div><div><dt>You pick up</dt><dd>JavaScript, DevTools</dd></div><div><dt>With your mentor</dt><dd>You debug live with your mentor watching, not helping.</dd></div></dl>
+            </div>
+          </article>
+          <article class="hz-wk" data-w="12">
+            <p class="hz-num">12</p>
+            <i class="hz-dot"></i>
+            <div class="hz-body">
+              <h3>A chat app your friends open.</h3>
+              <p class="hz-desc">Components, state and a live connection. You send the link to your group and they actually use it, which means they also find the bugs.</p>
+              <dl><div><dt>You build</dt><dd>Group chat with rooms</dd></div><div><dt>You pick up</dt><dd>React, WebSockets</dd></div><div><dt>With your mentor</dt><dd>Half way. You present your app to the batch.</dd></div></dl>
+            </div>
+          </article>
+          <article class="hz-wk" data-w="18">
+            <p class="hz-num">18</p>
+            <i class="hz-dot"></i>
+            <div class="hz-body">
+              <h3>Your app remembers people.</h3>
+              <p class="hz-desc">Logins, hashed passwords, a real database. Something breaks at 2 AM after you deploy, and you are the one who finds it and fixes it.</p>
+              <dl><div><dt>You build</dt><dd>A notes app with accounts</dd></div><div><dt>You pick up</dt><dd>Node, Postgres</dd></div><div><dt>With your mentor</dt><dd>Your mentor stops giving answers and starts asking questions.</dd></div></dl>
+            </div>
+          </article>
+          <article class="hz-wk" data-w="24">
+            <p class="hz-num">24</p>
+            <i class="hz-dot"></i>
+            <div class="hz-body">
+              <h3>Paid, deployed, yours.</h3>
+              <p class="hz-desc">The capstone. A booking system that takes real payments on a real domain. It goes on your resume with a link, and the link works.</p>
+              <dl><div><dt>You build</dt><dd>A booking system with payments</dd></div><div><dt>You pick up</dt><dd>Payments, Deploy</dd></div><div><dt>With your mentor</dt><dd>Demo day, and a mock interview on your own code.</dd></div></dl>
+            </div>
+          </article>
+        </div>
+        <div class="tr-you" id="cv-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5 L20 11 L12.4 12.9 L9.6 20.5 Z" /></svg><b>You <span id="cv-tag">Week 01</span></b></div>
+      </div>
+      <div class="lc-foot">
+        <p class="cv-count"><b id="cv-k">2</b> of 8 skills in your hands</p>
+        <ul class="cv-skills" id="cv-skills" aria-label="Skills so far"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>React</li><li>Node</li><li>Postgres</li><li>Payments</li><li>Deploy</li></ul>
+      </div>
+    </div>
+  </div>
+  <ol class="g wk">
+    <li><b><small>Week</small>01</b><p>Your first page goes online. It is ugly, and it is yours.</p><ul class="skills" aria-label="Skills so far"><li class="got">HTML</li><li class="got">CSS</li><li>JavaScript</li><li>React</li><li>Node</li><li>Postgres</li><li>Payments</li><li>Deploy</li></ul></li>
+    <li><b><small>Week</small>06</b><p>JavaScript stops being magic. You can read an error.</p><ul class="skills" aria-label="Skills so far"><li class="got">HTML</li><li class="got">CSS</li><li class="got">JavaScript</li><li>React</li><li>Node</li><li>Postgres</li><li>Payments</li><li>Deploy</li></ul></li>
+    <li><b><small>Week</small>12</b><p>A chat app your friends actually open.</p><ul class="skills" aria-label="Skills so far"><li class="got">HTML</li><li class="got">CSS</li><li class="got">JavaScript</li><li class="got">React</li><li>Node</li><li>Postgres</li><li>Payments</li><li>Deploy</li></ul></li>
+    <li><b><small>Week</small>18</b><p>Logins, a database, and a bug you fix yourself at 2 AM.</p><ul class="skills" aria-label="Skills so far"><li class="got">HTML</li><li class="got">CSS</li><li class="got">JavaScript</li><li class="got">React</li><li class="got">Node</li><li class="got">Postgres</li><li>Payments</li><li>Deploy</li></ul></li>
+    <li class="last"><b><small>Week</small>24</b><p>A booking system that takes payments, deployed.</p><ul class="skills" aria-label="Skills so far"><li class="got">HTML</li><li class="got">CSS</li><li class="got">JavaScript</li><li class="got">React</li><li class="got">Node</li><li class="got">Postgres</li><li class="got">Payments</li><li class="got">Deploy</li></ul></li>
+  </ol>
+</section>
+
+<!-- ============ COURSES ============ -->
+<section class="sec" id="courses">
+  <header class="g head">
+    <p class="mono n"></p>
+    <h2>Five tracks. Each one ends in things you built yourself.</h2>
+  </header>
+  <div class="index" id="course-list"></div>
+  <p class="g note"><span>Pay monthly, or pay once and save 10%. 14-day full refund, no questions.</span></p>
+</section>
+
+<!-- ============ WEEK ============ -->
+<section class="sec" id="week">
+  <header class="g head">
+    <p class="mono n"></p>
+    <h2>The same week, every week, until you are good at it.</h2>
+  </header>
+  <ol class="g week">
+    <li class="live"><b>Mon</b><span>Live class</span><i>8 - 10 PM</i></li>
+    <li><b>Tue</b><span>Craft lab</span><i>Own time</i></li>
+    <li class="live"><b>Wed</b><span>Live class</span><i>8 - 10 PM</i></li>
+    <li><b>Thu</b><span>Craft lab</span><i>Own time</i></li>
+    <li class="live"><b>Fri</b><span>Live class</span><i>8 - 10 PM</i></li>
+    <li class="review"><b>Sat</b><span>1:1 code review with your mentor</span><i>Weekend hack, reviewed live</i></li>
+  </ol>
+  <p class="g note"><span>Sunday is off. Every class is recorded and up within an hour. Stuck at 11 PM? <a class="link" data-wa="Hi Kaarigar, I am stuck on something.">Send the error on WhatsApp</a> and get an answer in Hinglish in minutes.</span></p>
+</section>
+
+<!-- ============ STUDENTS ============ -->
+<section class="sec" id="stories">
+  <header class="g head">
+    <p class="mono n"></p>
+    <h2>What students say.</h2>
+  </header>
+  <div class="g voices">
+    <figure><blockquote>College mein logic nahi ban raha tha. Yahan mentor ne closures dukaan ke example se samjhaye.</blockquote><figcaption>Priya Meena<span>Frontend Developer</span></figcaption></figure>
+    <figure><blockquote>8 PM classes after work. My capstone was a dashboard of our own shipment delays.</blockquote><figcaption>Sana Qureshi<span>Data Analyst</span></figcaption></figure>
+    <figure><blockquote>I was scared of English-only courses. Yahan sab Hinglish mein tha, so I finally asked my doubts.</blockquote><figcaption>Rohit Bairwa<span>Backend Intern</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="sec" id="faq">
+  <header class="g head">
+    <p class="mono n"></p>
+    <h2>Questions people ask first.</h2>
+  </header>
+  <div class="faq">
+    <details><summary class="g"><span>Hinglish matlab? Hindi + English mixed?</span></summary><div class="g"><p>Yes. Classes are in Hinglish, slides and code are in English, and you can ask doubts in Hindi, English or both.</p></div></details>
+    <details><summary class="g"><span>I have never written code. Is that a problem?</span></summary><div class="g"><p>No. Full-Stack, Python and Young Coders start from zero. The free class is the easiest way to check if you enjoy it.</p></div></details>
+    <details><summary class="g"><span>What if I miss a live class?</span></summary><div class="g"><p>Every class is recorded and up within an hour. Classes are 8 - 10 PM on Mon, Wed and Fri, built for people with college or a job.</p></div></details>
+    <details><summary class="g"><span>Is this suitable for non-CS students?</span></summary><div class="g"><p>Yes. You need a laptop with 8 GB RAM and steady internet. Nothing else.</p></div></details>
+    <details><summary class="g"><span>Do you guarantee a job?</span></summary><div class="g"><p>No, and be careful of anyone who does. You leave with deployed projects, a reviewed GitHub and mock interviews.</p></div></details>
+  </div>
+</section>
+</main>
+
+<footer class="foot pic pic-b">
+  <div class="g">
+    <p class="mono foot-kicker">Crafted for India's next generation of builders.</p>
+    <a class="foot-cta" href="#book"><span>Pehli class</span><span>free hai<i>&rarr;</i></span></a>
+  </div>
+  <div class="g foot-cols">
+    <a class="brand" href="/">kaarigar</a>
+    <nav aria-label="Site"><a href="#courses">Courses</a><a href="#week">Week</a><a href="#faq">FAQ</a></nav>
+    <nav aria-label="Students"><a href="/login">Student log in</a><a href="#book">Free class</a></nav>
+    <nav aria-label="Contact"><a data-wa="Hi Kaarigar!">WhatsApp +91 97856 71635</a><span>Jaipur, India</span></nav>
+  </div>
+</footer>
+
+<script src="/site.js" defer></script>
+</body>
+</html>
