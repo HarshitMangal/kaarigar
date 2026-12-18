@@ -10,6 +10,24 @@
   let phone = '';
   let timer = null;
 
+  // Text motion: every heading is cut into words that rise out of their own line.
+  let wi = 0;
+  const words = (el) => {
+    const parts = el.textContent.trim().split(/\s+/);
+    el.textContent = '';
+    parts.forEach((word, i) => {
+      const w = document.createElement('span'); w.className = 'w';
+      const c = document.createElement('span'); c.className = 'c'; c.textContent = word; c.style.setProperty('--i', wi++);
+      w.appendChild(c);
+      el.append(w, i < parts.length - 1 ? ' ' : '');
+    });
+  };
+  document.querySelectorAll('.auth-title').forEach((t) => { wi = 0; words(t); });
+  wi = 0;
+  document.querySelectorAll('.side-line > span').forEach(words);
+  // Show a step again with its entrance replayed, without the page-load delay.
+  const show = (on, off) => { off.hidden = true; on.classList.add('again'); on.hidden = false; };
+
   // WhatsApp link login: one message out, one link back.
   const stepWa = $('#step-wa');
   const stepWait = $('#step-wait');
@@ -17,8 +35,9 @@
     if (d.url) { $('#wa-go').href = d.url; $('#wa-again').href = d.url; }
     const list = d.demo || [];
     $('#demo').hidden = !list.length;
-    for (const s of list) {
+    for (const [n, s] of list.entries()) {
       const li = document.createElement('li');
+      li.style.setProperty('--n', n);
       const b = document.createElement('button');
       b.type = 'button';
       b.innerHTML = '<b></b><span></span><i></i>';
@@ -35,11 +54,11 @@
     history.replaceState(null, '', '/login');
   }
   $('#wa-go').addEventListener('click', () => {
-    setTimeout(() => { stepWa.hidden = true; stepWait.hidden = false; $('#wa-err').textContent = ''; }, 400);
+    setTimeout(() => { show(stepWait, stepWa); $('#wa-err').textContent = ''; }, 400);
     const w = $('#ps-wait');
     if (w) w.textContent = 'Waiting for your link';
   });
-  $('#wa-back').addEventListener('click', () => { stepWait.hidden = true; stepWa.hidden = false; });
+  $('#wa-back').addEventListener('click', () => show(stepWa, stepWait));
   // The link may open in another tab. When this one is looked at again, move on if we are logged in.
   const arrived = () => { if (!document.hidden) fetch('/api/me').then((r) => { if (r.ok) location.href = '/app'; }).catch(() => {}); };
   document.addEventListener('visibilitychange', arrived);
@@ -120,15 +139,13 @@
     phone = d;
     if (!(await sendCode())) return;
     $('#sent-to').textContent = pretty(d);
-    stepPhone.hidden = true;
-    stepCode.hidden = false;
+    show(stepCode, stepPhone);
     boxes.forEach((b) => { b.value = ''; b.classList.remove('filled'); });
     boxes[0].focus();
   });
 
   $('#change').addEventListener('click', () => {
-    stepCode.hidden = true;
-    stepPhone.hidden = false;
+    show(stepPhone, stepCode);
     $('#code-err').textContent = '';
     phoneIn.focus();
   });

@@ -1038,16 +1038,16 @@ main { overflow-x: clip; }
 .pick { position: relative; }
 .pick-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: var(--s1); padding: 0; border: 0; border-bottom: 1px solid rgba(24, 31, 57, .3); background: none; text-align: left; cursor: pointer; color: var(--mute); transition: border-color .3s; }
 .pick.has .pick-btn { color: var(--navy); }
-.pick-btn:focus-visible, .pick.open .pick-btn { outline: 0; border-bottom-color: var(--saffron); }
+.pick-btn:focus-visible, .pick.is-open .pick-btn { outline: 0; border-bottom-color: var(--saffron); }
 .pick-val { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pick-btn i { flex: none; width: 8px; height: 8px; margin: 0 3px 4px 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
-.pick.open .pick-btn i { transform: translateY(4px) rotate(225deg); }
+.pick.is-open .pick-btn i { transform: translateY(4px) rotate(225deg); }
 .pick-list { position: absolute; z-index: 30; left: -14px; right: -14px; top: calc(100% + 8px); max-height: 320px; overflow: auto; padding: 6px; background: var(--paper); border: 1px solid rgba(24, 31, 57, .12);
   box-shadow: 0 2px 4px rgba(24, 31, 57, .08), 0 24px 48px -12px rgba(24, 31, 57, .38); visibility: hidden; opacity: 0; clip-path: inset(0 0 100% 0); transition: clip-path .5s cubic-bezier(.16, 1, .3, 1), opacity .25s, visibility 0s .5s; }
 .pick.up .pick-list { top: auto; bottom: calc(100% + 8px); clip-path: inset(100% 0 0 0); }
-.pick.open .pick-list { visibility: visible; opacity: 1; clip-path: inset(-60px); transition-delay: 0s; }
+.pick.is-open .pick-list { visibility: visible; opacity: 1; clip-path: inset(-60px); transition-delay: 0s; }
 .pick-list li { display: flex; align-items: baseline; gap: 14px; padding: 9px 10px; color: var(--navy); cursor: pointer; opacity: 0; transform: translateY(8px); transition: background .2s, color .2s, opacity .4s, transform .5s cubic-bezier(.16, 1, .3, 1); }
-.pick.open .pick-list li { opacity: 1; transform: none; transition-delay: 0s, 0s, calc(60ms + var(--i) * 35ms), calc(60ms + var(--i) * 35ms); }
+.pick.is-open .pick-list li { opacity: 1; transform: none; transition-delay: 0s, 0s, calc(60ms + var(--i) * 35ms), calc(60ms + var(--i) * 35ms); }
 .pick-list li b { font-size: 12px; font-weight: 400; color: var(--mute); font-variant-numeric: tabular-nums; }
 .pick-list li.at { background: var(--navy); color: var(--paper); }
 .pick-list li.at b { color: rgba(250, 246, 237, .6); }

@@ -738,16 +738,16 @@ void main(){
   };
   const pMark = (i) => { pAt = (i + pOpts.length) % pOpts.length; pOpts.forEach((o, k) => o.classList.toggle('at', k === pAt)); pList.setAttribute('aria-activedescendant', pOpts[pAt].id); pOpts[pAt].scrollIntoView({ block: 'nearest' }); };
   const pOpen = (on) => {
-    if (on === pick.classList.contains('open')) return;
+    if (on === pick.classList.contains('is-open')) return;
     if (on) { const r = pBtn.getBoundingClientRect(); pick.classList.toggle('up', r.bottom + Math.min(320, pOpts.length * 46 + 12) > innerHeight - 8); pMark(Math.max(0, pOpts.findIndex((o) => o.dataset.v === select.value))); }
-    pick.classList.toggle('open', on); pBtn.setAttribute('aria-expanded', String(on));
+    pick.classList.toggle('is-open', on); pBtn.setAttribute('aria-expanded', String(on));
   };
   const pChoose = (i) => { select.value = pOpts[i].dataset.v; select.dispatchEvent(new Event('change', { bubbles: true })); select.dispatchEvent(new Event('input', { bubbles: true })); pOpen(false); pBtn.focus(); };
   select.addEventListener('change', pSync);
-  pBtn.addEventListener('click', () => pOpen(!pick.classList.contains('open')));
+  pBtn.addEventListener('click', () => pOpen(!pick.classList.contains('is-open')));
   pOpts.forEach((o, i) => { o.addEventListener('click', () => pChoose(i)); o.addEventListener('pointermove', () => { if (pAt !== i) pMark(i); }); });
   pBtn.addEventListener('keydown', (e) => {
-    const open = pick.classList.contains('open');
+    const open = pick.classList.contains('is-open');
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!open) pOpen(true); else pMark(pAt + (e.key === 'ArrowDown' ? 1 : -1)); }
     else if ((e.key === 'Enter' || e.key === ' ') && open) { e.preventDefault(); pChoose(pAt); }
     else if (e.key === 'Escape' && open) { e.preventDefault(); pOpen(false); }

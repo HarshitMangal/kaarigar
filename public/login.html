@@ -86,6 +86,6 @@
 
 <script src="/pixel.js" defer></script>
 <script src="/login.js" defer></script>
-<script>addEventListener("DOMContentLoaded", () => { const s = document.getElementById("auth-side"); if (!(s && matchMedia("(min-width: 940px)").matches && window.kPixels && kPixels(s, "/img/sky2.jpg"))) s.classList.add("nofx"); document.body.classList.add("in"); });</script>
+<script>addEventListener("DOMContentLoaded", () => { const s = document.getElementById("auth-side"); if (!(s && matchMedia("(min-width: 940px)").matches && window.kPixels && kPixels(s, "/img/sky2.jpg"))) { s.classList.add("nofx"); document.documentElement.classList.add("hit"); } document.body.classList.add("in"); });</script>
 </body>
 </html>
