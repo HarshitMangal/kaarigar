@@ -273,31 +273,28 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 @media (max-width: 520px) { .demo button { grid-template-columns: 50px 1fr; } .demo button i { grid-column: 2; } }
 
 
-/* ---------- final motion: one trigger (html.hit). Words rise out of their line, the rest follows in order ----------
-   left:  title words 0.25s · copy · field · button · small print · demo rows · foot, 110ms apart
-   right: heading words once the light has spread (--t1) · steps · status line */
-.step { --t0: .25s; } .step.again { --t0: 0s; }
-.auth-box .auth-title, html.fx .auth-title, html.fx.hit .auth-title, html.fx.lit .auth-title { opacity: 1; transform: none; clip-path: none; transition: none; }
-.auth-box .auth-title .c, .auth-side .side-line .c { transform: translateY(150%); transition: none; }
-html.hit .auth-box .auth-title .c { animation: up 1.1s var(--out) calc(var(--t0) + var(--i) * 80ms) both; }
-.auth-shell .auth-sub, .auth-shell .field, .auth-shell .otp, .auth-shell .btn, .auth-shell .auth-fine, .auth-shell .auth-foot, .auth-shell .dev-note, .demo, .demo li, #wa-err {
-  opacity: 0; transform: none; clip-path: none !important; -webkit-mask: none; mask: none; transition: background .2s, letter-spacing .4s var(--ease) !important; }
-.auth-sub { --s: 1; } .field, .otp, #wa-err { --s: 2; } .btn { --s: 3; } .auth-fine, .dev-note { --s: 4; } .demo { --s: 5; } .demo li { --s: calc(6 + var(--n, 0) * .6); } .auth-foot { --s: 7; }
-html.hit .auth-shell .auth-sub, html.hit .auth-shell .field, html.hit .auth-shell .otp, html.hit .auth-shell .btn, html.hit .auth-shell .auth-fine, html.hit .auth-shell .auth-foot, html.hit .auth-shell .dev-note, html.hit .demo, html.hit .demo li, html.hit #wa-err {
-  animation: rise 1s var(--out) calc(var(--t0, .25s) + .2s + var(--s) * 110ms) both; }
-@keyframes up { from { transform: translateY(150%); } to { transform: none; } }
-@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+/* ---------- the same reveal for everything ----------
+   The form pieces above are uncovered by an edge that travels away from the seam while they fade in.
+   These rules give that same reveal to what was left out: the demo students, the error line, the
+   test note, a step shown later, and the text on the photo. */
+@keyframes wipe { from { opacity: 0; clip-path: inset(0 0 0 100%); } to { opacity: 1; clip-path: inset(0 0 0 -4px); } }
+@keyframes wipe-r { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 -4px 0 0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.demo, .demo li, #wa-err, .dev-note { opacity: 0; }
+html.hit .demo, html.hit .demo li, html.hit #wa-err, html.hit .dev-note { animation: rise 1s var(--out) calc(.65s + var(--n, 0) * 70ms) both; }
+html.hit #wa-err { animation-delay: .3s; }
+.step.again .auth-title, .step.again .auth-sub, .step.again .field, .step.again .otp, .step.again .btn, .step.again .auth-fine, .step.again .dev-note { animation: rise 1s var(--out) calc(var(--k, 0) * 90ms) both; }
+.auth-sub { --k: 1; } .field, .otp { --k: 2; } .btn { --k: 3; } .auth-fine, .dev-note { --k: 4; }
 @media (min-width: 940px) {
-  .auth-side { --t1: 1.1s; } .auth-side.nofx { --t1: .45s; }
-  .px .side-in, .px.lit .side-in { opacity: 0; transition: none; }
-  .hit .px .side-in { opacity: 1; }
-  html.hit .auth-side .side-line .c { animation: up 1.3s var(--out) calc(var(--t1) + var(--i) * 90ms) both; }
-  .side-steps li:nth-child(2) { --n: 1; } .side-steps li:nth-child(3) { --n: 2; }
-  html.hit .auth-side .side-steps li { animation: rise 1s var(--out) calc(var(--t1) + .6s + var(--n, 0) * 120ms) both; }
-  html.hit .auth-side .side-msg { animation: rise 1s var(--out) calc(var(--t1) + 1.1s) both; }
+  html.fx.hit .demo, html.fx.hit .demo li, html.fx.hit #wa-err, html.fx.hit .dev-note { animation: wipe 1.9s cubic-bezier(.5, 0, .1, 1) calc(1.5s + var(--n, 0) * 90ms) both; }
+  html.fx.hit #wa-err { animation-delay: 1s; }
+  html.fx .step.again .auth-title, html.fx .step.again .auth-sub, html.fx .step.again .field, html.fx .step.again .otp, html.fx .step.again .btn, html.fx .step.again .auth-fine, html.fx .step.again .dev-note {
+    transition: background .2s; animation: wipe 1.5s cubic-bezier(.5, 0, .1, 1) calc(var(--k, 0) * 140ms) both; }
+  /* the text on the photo: each line is uncovered the same way, moving away from the seam, as the light reaches it */
+  .px .side-in, .px.lit .side-in { opacity: 1; transition: none; }
+  .px .side-line > span, .px .side-steps li, .px .side-msg { opacity: 0; }
+  .hit .px .side-line > span, .hit .px .side-steps li, .hit .px .side-msg { animation: wipe-r 1.9s cubic-bezier(.5, 0, .1, 1) calc(1.1s + var(--m, 0) * 160ms) both; }
+  .side-line > span:nth-child(2) { --m: 1; } .side-line > span:nth-child(3) { --m: 2; }
+  .side-steps li { --m: 4; } .side-steps li:nth-child(2) { --m: 4.7; } .side-steps li:nth-child(3) { --m: 5.4; } .side-msg { --m: 7; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .auth-box .auth-title .c, .auth-side .side-line .c { transform: none !important; animation: none !important; }
-  .auth-shell .auth-sub, .auth-shell .field, .auth-shell .otp, .auth-shell .btn, .auth-shell .auth-fine, .auth-shell .auth-foot, .auth-shell .dev-note, .demo, .demo li, #wa-err, .auth-side .side-steps li, .auth-side .side-msg { opacity: 1 !important; animation: none !important; }
-}
-@media (min-width: 940px) { .auth-side .side-line .w { overflow: hidden; padding: .1em .04em .2em; margin: -.1em -.04em -.2em; } }
+@media (prefers-reduced-motion: reduce) { .demo, .demo li, #wa-err, .dev-note, .px .side-line > span, .px .side-steps li, .px .side-msg { opacity: 1 !important; animation: none !important; } .step.again * { animation: none !important; } }

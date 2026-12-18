@@ -98,7 +98,7 @@ void main(){
     gl.uniform1f(U('uCell'), cell); gl.uniform1f(U('uBand'), band);
     const loc = {}; const UU = (n) => loc[n] || (loc[n] = gl.getUniformLocation(prog, n));
     let iw = 1, ih = 1, start = 0, revealed = 0, ox = 0, oy = 0, running = false, dur = 1300, cue = 0, reach = 1;
-    let waving = false, hov = 0, hovTo = 0, hx = 0, hy = 0, tx = 0, ty = 0;
+    let prev = 0, waving = false, hov = 0, hovTo = 0, hx = 0, hy = 0, tx = 0, ty = 0;
     const fit = () => { cv.width = Math.round(host.clientWidth * dpr); cv.height = Math.round(host.clientHeight * dpr); gl.viewport(0, 0, cv.width, cv.height); };
     const expo = (t) => (1 - Math.pow(2, -9 * t)) / (1 - Math.pow(2, -9));
     const draw = (p, click) => {
@@ -126,11 +126,14 @@ void main(){
         if (el < cue) { p = 0; click = el / cue; }
         else { p = Math.min(1, (el - cue) / dur); if (p >= 1) { waving = false; revealed = 1; host.classList.add('lit'); root.classList.add('lit'); shock.remove(); } }
       }
-      hov += (hovTo - hov) * 0.09; hx += (tx - hx) * 0.2; hy += (ty - hy) * 0.2;
+      // eased by elapsed time, so the hover dot moves the same at 60 Hz and 240 Hz
+      const fr = Math.min(3, (prev ? now - prev : 16.7) / 16.7); prev = now;
+      const k1 = 1 - Math.pow(0.91, fr), k2 = 1 - Math.pow(0.8, fr);
+      hov += (hovTo - hov) * k1; hx += (tx - hx) * k2; hy += (ty - hy) * k2;
       draw(p, click);
       const still = !waving && Math.abs(hovTo - hov) < 0.004 && Math.abs(tx - hx) + Math.abs(ty - hy) < 0.3;
       if (still && hovTo === 0) hov = 0;
-      if (still) { running = false; if (hov === 0) draw(1, -1); return; }
+      if (still) { running = false; prev = 0; if (hov === 0) draw(1, -1); return; }
       requestAnimationFrame(frame);
     };
     const go = () => { if (!running) { running = true; requestAnimationFrame(frame); } };

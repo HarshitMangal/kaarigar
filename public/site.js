@@ -217,7 +217,7 @@ void main(){
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const dpr = Math.min(1.5, devicePixelRatio || 1);
     const drops = [];
-    let ready = false, seen = false, running = false, imgTex = null, iw = 1, ih = 1, lx = -1, ly = -1, calm = 0, opened = !opt.intro, lastRain = 0;
+    let ready = false, seen = false, running = false, imgTex = null, iw = 1, ih = 1, lx = -1, ly = -1, lt = 0, calm = 0, opened = !opt.intro, lastRain = 0;
     const fit = () => { cv.width = Math.round(host.clientWidth * dpr); cv.height = Math.round(host.clientHeight * dpr); };
     const img = new Image();
     img.onload = () => {
@@ -242,10 +242,14 @@ void main(){
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       [A, B] = [B, A];
     };
-    let lastT = 0, slow = 0;
+    // The water runs on its own clock: 120 steps a second whatever the screen's
+    // refresh rate, so it moves the same on a 60 Hz laptop and a 240 Hz monitor.
+    const STEP = 1000 / 120;
+    let lastT = 0, slow = 0, owed = 0;
     const frame = (now) => {
-      if (!ready || !seen) { running = false; return; }
-      const dt = now - lastT; lastT = now;
+      if (!ready || !seen) { running = false; lastT = 0; return; }
+      const dt = lastT ? now - lastT : 16.7; lastT = now;
+      owed = Math.min(owed + Math.min(dt, 100), STEP * 6);
       slow = dt > 40 && dt < 250 ? slow + 1 : Math.max(0, slow - 1);
       if (slow > 45) { running = false; document.documentElement.classList.add('lite'); return bail(); }
       let it = 1;
@@ -255,8 +259,9 @@ void main(){
       }
       // a stray drop now and then keeps the surface alive
       const had = drops.length;
-      if (!still) { step(drops.shift()); step(drops.shift()); }
-      calm = had ? 0 : calm + 1; // rest only after a long flat spell, and wake fully on any touch
+      let did = 0;
+      if (!still) while (owed >= STEP) { step(drops.shift()); owed -= STEP; did += 1; }
+      calm = had ? 0 : calm + did; // rest only after a long flat spell, and wake fully on any touch
       gl.useProgram(drawP);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, cv.width, cv.height);
@@ -269,7 +274,7 @@ void main(){
       gl.uniform1f(U(drawP, 'uIntro'), still ? 1 : 1 - Math.pow(1 - it, 3));
       gl.uniform1f(U(drawP, 'uDim'), opt.dim);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (still || (calm > 420 && it >= 1)) { running = false; return; }
+      if (still || (calm > 840 && it >= 1)) { running = false; lastT = 0; return; }
       requestAnimationFrame(frame);
     };
     const go = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
@@ -278,9 +283,14 @@ void main(){
     const at = (e) => { const r = host.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height]; };
     host.addEventListener('pointermove', (e) => {
       const [x, y] = at(e);
-      const sp = lx < 0 ? 0 : Math.hypot(x - lx, y - ly);
-      lx = x; ly = y;
-      if (sp > 0.006 && drops.length < 3) { drops.push([x, y, Math.min(0.07, 0.015 + sp * 1.1), 0.028]); go(); }
+      // Measured from the last drop, not the last event: a fast mouse reports
+      // hundreds of tiny moves a second and none of them is big on its own.
+      if (lx < 0) { lx = x; ly = y; lt = e.timeStamp; return; }
+      const sp = Math.hypot(x - lx, y - ly);
+      if (sp < 0.01 || drops.length > 5) return;
+      const v = sp / Math.max(8, e.timeStamp - lt) * 16.7; // travel per 60 Hz frame
+      lx = x; ly = y; lt = e.timeStamp;
+      drops.push([x, y, Math.min(0.13, 0.045 + v * 1.6), 0.034]); go();
     });
     host.addEventListener('pointerleave', () => { lx = ly = -1; });
     host.addEventListener('pointerdown', (e) => { if (e.target.closest('form, button')) return; const [x, y] = at(e); drops.push([x, y, 0.32, 0.06]); go(); });
@@ -329,7 +339,9 @@ void main(){
     addEventListener('pointerdown', () => { down = true; wake(); });
     addEventListener('pointerup', () => { down = false; wake(); });
     document.addEventListener('pointerleave', () => { document.documentElement.classList.remove('cur-on'); shown = false; release(); });
-    const loop = () => {
+    let gT = 0; // eases by a fixed share per tick, so hold it near 60 ticks a second on faster screens
+    const loop = (now) => {
+      if (now - gT < 12) { requestAnimationFrame(loop); return; } gT = now;
       if (pDirty) { pEl = document.elementFromPoint(mx, my); pDirty = false; }
       const el = pEl && pEl.isConnected ? pEl : null;
       const field = el && el.closest('input, select, textarea');
@@ -406,7 +418,9 @@ void main(){
     root.style.scrollBehavior = 'auto';
     let target = scrollY, moving = false;
     const max = () => root.scrollHeight - innerHeight;
-    const step = () => {
+    let sT = 0;
+    const step = (now) => {
+      if (now - sT < 12) { requestAnimationFrame(step); return; } sT = now;
       const d = target - scrollY;
       if (Math.abs(d) < 0.6) { moving = false; return; }
       scrollTo(0, scrollY + d * 0.11);
@@ -588,7 +602,9 @@ void main(){
     if (!hzOn) { hzOn = true; hzLast = performance.now(); requestAnimationFrame(hzTick); }
   };
   addEventListener('resize', () => { hzSpan = 0; hzPos = null; geo = null; arcSeg = -1; cvMile = -1; if (!flat) curve(cP); });
-  const cLoop = () => {
+  let cT = 0;
+  const cLoop = (now) => {
+    if (now - cT < 12) { requestAnimationFrame(cLoop); return; } cT = now;
     cP += (cTo - cP) * 0.1; curve(cP);
     if (Math.abs(cTo - cP) < 0.0008) { cOn = false; return; }
     requestAnimationFrame(cLoop);
