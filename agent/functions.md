@@ -10,7 +10,7 @@ Add these to the Kipps WhatsApp agent. Each is an HTTP `POST` to the Kaarigar se
 | `lead_qualified` | `/agent/qualified` | It knows the track, the timeline and whether the fee fits |
 | `send_payment_link` | `/agent/payment-link` | The lead wants to join or pay |
 | `class_booked` | `/agent/class-booked` | A free live class slot was confirmed |
-| `get_card` | `/agent/card` | `{ kind }`: welcome, class, seat or login. Returns `asset_name`, `image_url` and `caption`. welcome has three designs and picks one at random |
+| `get_card` | `/agent/card` | `{ kind }`: welcome, class, seat or login. Returns `asset_name`, `media_url` and `caption`. welcome has three designs and picks one at random |
 | `get_catalog` | `/agent/catalog` | Before stating any fee, date or timing |
 | `escalate_to_human` | `/agent/escalate` | Human requested, discount, group plan, upset, or unsure |
 

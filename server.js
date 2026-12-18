@@ -26,7 +26,7 @@ const WA_NUMBER = process.env.WA_NUMBER || '919785671635';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.json': 'application/json',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.mp4': 'video/mp4', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.json': 'application/json',
 };
 const PAGES = { '/': 'index.html', '/login': 'login.html', '/app': 'app.html' };
 
@@ -107,16 +107,20 @@ const CARDS = {
     ['welcome-2', 'Hi! Neha here from Kaarigar. Tell me what you want to build and I will find the right track.'],
     ['welcome-3', 'Namaste, Kaarigar mein swagat hai. Coding pehle ki hai ya bilkul nayi shuruaat?'],
     ['welcome-4', 'Namaste! Main Neha. Batao kya banana hai, main sahi track dhoondh deti hoon.'],
+    ['hello-water', 'Namaste! Main Neha, Kaarigar se. Batao, kya banana seekhna hai?', 'mp4'],
+    ['hello-water-2', 'Code seekhna hai? Yahin se shuru karte hain. Aap abhi kya karte hain?', 'mp4'],
+    ['hello-pixel', 'Namaste! Neha here. Pixel by pixel, line by line. Kya banana hai?', 'mp4'],
     ['welcome-5', 'Hi, Neha here from Kaarigar. Aaj seekho, kal ship karo. Kahan se shuru karein?'],
   ],
   class: [['class', 'Aapki free live class pakki. Saturday 11 AM, link yahin aayega.'], ['class-2', 'Seat pakki! Saturday 11 AM, live. Link isi chat mein aayega.']],
   seat: [['seat', 'Aapki seat 24 ghante ke liye hold par hai.'], ['seat-2', 'Seat hold par hai, 24 ghante tak. Payment link upar hai.']],
-  login: [['login', 'Yeh raha aapka login link. Ek baar chalta hai, 10 minute tak.'], ['login-2', 'Tap kijiye aur andar aaiye. Link ek baar chalta hai, 10 minute tak.']],
+  login: [['login', 'Yeh raha aapka login link. Ek baar chalta hai, 10 minute tak.'], ['login-2', 'Tap kijiye aur andar aaiye. Link ek baar chalta hai, 10 minute tak.'], ['login-pixel', 'One tap, you are in. Link ek baar chalta hai, 10 minute tak.', 'mp4']],
 };
 function card(b) {
   const list = CARDS[String(b.kind || 'welcome').toLowerCase()] || CARDS.welcome;
-  const [file, caption] = list[Math.floor(Math.random() * list.length)];
-  return { ok: true, asset_name: file, image_url: (config.publicUrl || 'http://localhost:' + PORT) + '/cards/' + file + '.png', caption };
+  const [file, caption, ext = 'png'] = list[Math.floor(Math.random() * list.length)];
+  const url = (config.publicUrl || 'http://localhost:' + PORT) + '/cards/' + file + '.' + ext;
+  return { ok: true, asset_name: file + '.' + ext, media_type: ext === 'mp4' ? 'video' : 'image', media_url: url, caption };
 }
 
 function agentPayload(b = {}) {
@@ -292,7 +296,7 @@ const server = http.createServer(async (req, res) => {
         if (err) return send(res, 404, 'Not found');
         const ext = path.extname(file);
         const headers = { 'Content-Type': TYPES[ext] || 'application/octet-stream' };
-        if (['.webp', '.jpg', '.png', '.svg', '.ico'].includes(ext)) headers['Cache-Control'] = 'public, max-age=604800';
+        if (['.webp', '.jpg', '.png', '.svg', '.ico', '.mp4'].includes(ext)) headers['Cache-Control'] = 'public, max-age=604800';
         if (['.html', '.css', '.js', '.svg'].includes(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
           headers['Content-Encoding'] = 'gzip'; headers.Vary = 'Accept-Encoding';
           return send(res, 200, zlib.gzipSync(buf), headers);

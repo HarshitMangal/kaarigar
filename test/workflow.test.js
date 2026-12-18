@@ -134,7 +134,7 @@ test('agent card: random welcome design, booleans sent as text are read as boole
   for (let i = 0; i < 40; i++) seen.add((await (await agent('/agent/card', { kind: 'welcome' })).json()).asset_name);
   assert.ok(seen.size >= 2);
   const c = await (await agent('/agent/card', { kind: 'class' })).json();
-  assert.match(c.image_url, /\/cards\/class(-2)?\.png$/);
+  assert.match(c.media_url, /\/cards\/class(-2)?\.png$/);
   const png = await fetch(c.image_url);
   assert.equal(png.status, 200);
   assert.match(png.headers.get('content-type'), /image\/png/);
