@@ -113,10 +113,13 @@ test('follow-up sweep sends what is due and reschedules', async (t) => {
 });
 
 test('voice: one phone can ask about any student by roll number, read the catalog and book a consultation', async () => {
-  const s = await (await agent('/agent/student-lookup', { roll_no: 'KG-1003' })).json();
+  const s = await (await agent('/agent/student-lookup', { roll_no: 'KG-1003', pass: '5586' })).json();
   assert.equal(s.name, 'Imran Qureshi');
   assert.equal(s.fee_overdue, true);
-  assert.equal((await (await agent('/agent/student-lookup', { roll_no: '1 0 0 4', phone_number: '9000000001' })).json()).name, 'Kavya Nair');
+  assert.equal((await (await agent('/agent/student-lookup', { roll_no: '1 0 0 4', phone_number: '9000000001', pass: '2 9 4 1' })).json()).name, 'Kavya Nair');
+  assert.equal((await (await agent('/agent/student-lookup', { roll_no: '1004', phone_number: '9000000001' })).json()).pass_needed, true);
+  assert.equal((await (await agent('/agent/student-lookup', { roll_no: '1004', pass: '0000' })).json()).wrong_pass, true);
+  assert.equal((await (await agent('/agent/student-lookup', { roll_no: '1004', phone_number: '9000000004' })).json()).name, 'Kavya Nair');
   assert.equal((await (await agent('/agent/student-lookup', { roll_no: '9999' })).json()).known, false);
   const c = await (await agent('/agent/catalog', {})).json();
   assert.ok(c.tracks.length >= 3 && c.tracks[0].total_fee > 0);

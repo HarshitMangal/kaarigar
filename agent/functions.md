@@ -72,6 +72,11 @@ Returns `score`, `band`, `stage`, `actions`, and `payment_url` when the lead is 
 | `book_consultation` | `/agent/book-consultation` | `{ phone_number, name, slot, topic, with: counsellor or mentor }`. Saves the slot and tags the Kipps contact `consult-booked` |
 | `request_call` | `/agent/request-call` | `{ phone_number, name, reason }`. Asks Kipps to ring the person with the voice agent |
 
+Roll lookups need the student's 4 digit `pass` unless `phone_number` is that student's own number. Five wrong passes lock a roll for 15 minutes.
+Demo passes: 1001 4417, 1002 7302, 1003 5586, 1004 2941, 1005 8063.
+
+| `login_link` | `/agent/login-link` | `{ phone_number }` of the person who wrote "Login". Returns a one-time `url` to send back as it is |
+
 Demo roll numbers: 1001 Aditya (Full-Stack, week 9), 1002 Sana (AI, fees paid), 1003 Imran (Python, fee overdue, late assignment),
 1004 Kavya (DSA, mock interview due), 1005 Harpreet (Full-Stack, week 2). All fictional.
 
