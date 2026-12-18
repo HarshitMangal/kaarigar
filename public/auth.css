@@ -256,3 +256,8 @@ body { font-size: 16px; }
   html.fx.hit .auth-fine { transition-delay: 1.38s, 1.38s, 0s; } html.fx.hit .auth-foot { transition-delay: 1.45s, 1.45s, 0s; }
   .px .side-in, .px.lit .side-in { transition: opacity 1.8s ease 1.7s; }
 }
+
+/* WhatsApp link login: the button is a real link, so it opens the app without a popup block. */
+a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.auth-sub b { font-weight: 600; color: var(--ink); }
+#wa-err:empty { display: none; }

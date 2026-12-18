@@ -10,6 +10,29 @@
   let phone = '';
   let timer = null;
 
+  // WhatsApp link login: one message out, one link back.
+  const stepWa = $('#step-wa');
+  const stepWait = $('#step-wait');
+  fetch('/api/auth/whatsapp').then((r) => r.json()).then((d) => {
+    if (d.url) { $('#wa-go').href = d.url; $('#wa-again').href = d.url; }
+    $('#code-alt').hidden = !d.codeLogin;
+  }).catch(() => {});
+  if (new URLSearchParams(location.search).get('link') === 'bad') {
+    $('#wa-err').textContent = 'That login link has expired or was already used. Ask for a new one.';
+    history.replaceState(null, '', '/login');
+  }
+  $('#wa-go').addEventListener('click', () => {
+    setTimeout(() => { stepWa.hidden = true; stepWait.hidden = false; $('#wa-err').textContent = ''; }, 400);
+    const w = $('#ps-wait');
+    if (w) w.textContent = 'Waiting for your link';
+  });
+  $('#wa-back').addEventListener('click', () => { stepWait.hidden = true; stepWa.hidden = false; });
+  $('#use-code').addEventListener('click', () => { stepWa.hidden = true; stepPhone.hidden = false; phoneIn.focus(); });
+  // The link may open in another tab. When this one is looked at again, move on if we are logged in.
+  const arrived = () => { if (!document.hidden) fetch('/api/me').then((r) => { if (r.ok) location.href = '/app'; }).catch(() => {}); };
+  document.addEventListener('visibilitychange', arrived);
+  addEventListener('focus', arrived);
+
   const digits = (s) => s.replace(/\D/g, '');
   const pretty = (d) => `+91 ${d.slice(0, 5)} ${d.slice(5)}`;
 

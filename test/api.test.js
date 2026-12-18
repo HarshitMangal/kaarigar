@@ -88,3 +88,30 @@ test('lead form rejects missing consent and unknown course', async () => {
   assert.equal((await post('/api/leads', { name: 'A B', phone: '9844444444', track: 'python', level: 'new' })).status, 400);
   assert.equal((await post('/api/leads', { name: 'A B', phone: '9844444444', track: 'cobol', level: 'new', consent: true })).status, 400);
 });
+
+test('WhatsApp login link: the agent gets a one-time link, a preview fetch does not use it up, POST logs in once', async () => {
+  process.env.WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || '';
+  const cfg = require('../lib/config');
+  const saved = [cfg.webhookSecret, cfg.publicUrl];
+  cfg.webhookSecret = 'link-secret'; cfg.publicUrl = base;
+  try {
+    const ask = (body, secret = 'link-secret') => fetch(base + '/agent/login-link', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Kaarigar-Secret': secret }, body: JSON.stringify(body) });
+    assert.equal((await ask({ phone_number: '9000000004' }, 'nope')).status, 401);
+    assert.equal((await ask({})).status, 400);
+    const r = await (await ask({ phone_number: '9000000004' })).json();
+    assert.ok(r.ok && r.url.startsWith(base + '/l/'));
+    const path = r.url.slice(base.length);
+    assert.equal((await fetch(base + path)).status, 200); // preview
+    assert.equal((await fetch(base + path)).status, 200); // still good
+    const login = await fetch(base + path, { method: 'POST', redirect: 'manual' });
+    assert.equal(login.headers.get('location'), '/app');
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const me = await (await fetch(base + '/api/me', { headers: { Cookie: cookie } })).json();
+    assert.equal(me.name, 'Kavya Nair');
+    const again = await fetch(base + path, { method: 'POST', redirect: 'manual' });
+    assert.equal(again.headers.get('location'), '/login?link=bad');
+    assert.equal((await fetch(base + '/l/short', { redirect: 'manual' })).headers.get('location'), '/login?link=bad');
+    const w = await (await fetch(base + '/api/auth/whatsapp')).json();
+    assert.ok(w.url.startsWith('https://wa.me/91'));
+  } finally { [cfg.webhookSecret, cfg.publicUrl] = saved; }
+});

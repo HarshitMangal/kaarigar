@@ -84,6 +84,17 @@ async function deliverOtp(phone, code) {
   try { await kipps.sendTemplate(phone, config.templates.otp, [code]); return true; } catch (e) { console.warn('[otp] WhatsApp delivery failed:', e.message); return false; }
 }
 
+// LOGIN LINK: the WhatsApp agent asks for this when someone sends "Login".
+function loginLink(b) {
+  if (!b.phone) throw Object.assign(new Error('phone_number is required'), { status: 400 });
+  // Never built from the request's Host header: that can be forged, and the link is a key.
+  const base = config.publicUrl || 'http://localhost:' + PORT;
+  const r = auth.issueLink(b.phone);
+  if (r.error) return { ok: false, say: 'Too many login links were asked for this number. Please try again in an hour.' };
+  return { ok: true, url: base + '/l/' + r.token, valid_minutes: 10, say: 'Send the url exactly as it is. Tell them it works once, for 10 minutes, and not to forward it.' };
+}
+const LINK_PAGE = (token) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Logging you in - Kaarigar</title><link rel="icon" href="/favicon.svg"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FAF6ED;color:#181F39;font:17px/1.5 system-ui,sans-serif}form{text-align:center;padding:24px}b{display:block;font-size:28px;font-weight:600;letter-spacing:-.02em;margin-bottom:8px}button{margin-top:22px;height:52px;padding:0 28px;border:0;background:#FA6C09;color:#fff;font:inherit;font-weight:600;cursor:pointer}</style></head><body><form method="post" action="/l/${token}"><b>kaarigar</b>Logging you in...<br><button type="submit">Continue</button></form><script>document.forms[0].submit()</script></body></html>`;
+
 // ---------- Kipps agent functions (called by the WhatsApp agent) ----------
 // Kipps sends the arguments the model filled in; accept snake_case or camelCase and a nested "arguments" object.
 function agentPayload(b = {}) {
@@ -99,6 +110,7 @@ const AGENT_ROUTES = {
   '/agent/payment-link': (b) => wf.onPaymentRequested(b),
   '/agent/class-booked': (b) => wf.onClassBooked(b),
   '/agent/escalate': (b) => wf.onEscalate(b),
+  '/agent/login-link': (b) => loginLink(b),
   '/agent/student-lookup': (b) => wf.studentLookup(b),
   '/agent/catalog': () => wf.catalogInfo(),
   '/agent/book-consultation': (b) => wf.bookConsultation(b),
@@ -178,6 +190,27 @@ const server = http.createServer(async (req, res) => {
         console.error(p, e.message);
         return send(res, e.status === 400 ? 400 : 502, { error: e.status === 400 ? e.message : 'Could not complete. Try again.' });
       }
+    }
+
+    // Login link from WhatsApp. GET only shows a page (chat apps fetch links for previews); POST logs in.
+    if (p.startsWith('/l/')) {
+      const token = p.slice(3);
+      if (!/^[\w-]{20,60}$/.test(token)) return send(res, 302, '', { Location: '/login?link=bad' });
+      if (req.method === 'GET') {
+        if (!auth.peekLink(token)) return send(res, 302, '', { Location: '/login?link=bad' });
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+        return res.end(LINK_PAGE(token));
+      }
+      if (req.method === 'POST') {
+        const phone = auth.useLink(token);
+        if (!phone) return send(res, 302, '', { Location: '/login?link=bad' });
+        const user = store.findUserByPhone(phone) || store.upsertApplicant({ phone });
+        return send(res, 302, '', { Location: '/app', 'Set-Cookie': auth.sessionCookie(req, auth.createSession(user.id)) });
+      }
+    }
+
+    if (req.method === 'GET' && p === '/api/auth/whatsapp') {
+      return send(res, 200, { url: 'https://wa.me/' + config.whatsappNumber + '?text=' + encodeURIComponent('Login'), number: config.whatsappNumber, codeLogin: OTP_DEV });
     }
 
     if (req.method === 'POST' && p === '/api/auth/otp') {
