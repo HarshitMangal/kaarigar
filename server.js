@@ -100,10 +100,27 @@ const LINK_PAGE = (token) => `<!doctype html><html lang="en"><head><meta charset
 
 // ---------- Kipps agent functions (called by the WhatsApp agent) ----------
 // Kipps sends the arguments the model filled in; accept snake_case or camelCase and a nested "arguments" object.
+// Picture cards the WhatsApp agent can send. A kind with several designs gets a random one each time.
+const CARDS = {
+  welcome: [
+    ['welcome-1', 'Namaste! Main Neha, Kaarigar se. Aap kya banana seekhna chahte hain?'],
+    ['welcome-2', 'Hi! Neha here from Kaarigar. Tell me what you want to build and I will find the right track.'],
+    ['welcome-3', 'Namaste, Kaarigar mein swagat hai. Coding pehle ki hai ya bilkul nayi shuruaat?'],
+  ],
+  class: [['class', 'Aapki free live class pakki. Saturday 11 AM, link yahin aayega.']],
+  seat: [['seat', 'Aapki seat 24 ghante ke liye hold par hai.']],
+  login: [['login', 'Yeh raha aapka login link. Ek baar chalta hai, 10 minute tak.']],
+};
+function card(b) {
+  const list = CARDS[String(b.kind || 'welcome').toLowerCase()] || CARDS.welcome;
+  const [file, caption] = list[Math.floor(Math.random() * list.length)];
+  return { ok: true, asset_name: file, image_url: (config.publicUrl || 'http://localhost:' + PORT) + '/cards/' + file + '.png', caption };
+}
+
 function agentPayload(b = {}) {
   const a = { ...(b.arguments || b.args || {}), ...b };
   const out = {};
-  for (const [k, v] of Object.entries(a)) out[k.replace(/_([a-z])/g, (_, c) => c.toUpperCase())] = v;
+  for (const [k, v] of Object.entries(a)) out[k.replace(/_([a-z])/g, (_, c) => c.toUpperCase())] = v === 'true' ? true : v === 'false' ? false : v;
   out.phone = auth.normalizePhone(out.phone || out.phoneNumber || out.whatsappNumber || out.from) || undefined;
   return out;
 }
@@ -116,6 +133,7 @@ const AGENT_ROUTES = {
   '/agent/login-link': (b) => loginLink(b),
   '/agent/student-lookup': (b) => wf.studentLookup(b),
   '/agent/catalog': () => wf.catalogInfo(),
+  '/agent/card': (b) => card(b),
   '/agent/book-consultation': (b) => wf.bookConsultation(b),
   '/agent/request-call': (b) => wf.requestCall(b),
   '/payments/webhook': async (b) => { const r = await wf.onPaymentReceived(b); store.enroll(b.phone, b.track); return r; },

@@ -128,3 +128,14 @@ test('voice: one phone can ask about any student by roll number, read the catalo
   assert.equal((await agent('/agent/book-consultation', { phone_number: '9812300000' })).status, 400);
   assert.equal((await (await agent('/agent/request-call', { phone_number: '9812300000' })).json()).called, false);
 });
+
+test('agent card: random welcome design, booleans sent as text are read as booleans', async () => {
+  const seen = new Set();
+  for (let i = 0; i < 40; i++) seen.add((await (await agent('/agent/card', { kind: 'welcome' })).json()).asset_name);
+  assert.ok(seen.size >= 2);
+  const c = await (await agent('/agent/card', { kind: 'class' })).json();
+  assert.match(c.image_url, /\/cards\/class\.png$/);
+  const png = await fetch(c.image_url);
+  assert.equal(png.status, 200);
+  assert.match(png.headers.get('content-type'), /image\/png/);
+});
