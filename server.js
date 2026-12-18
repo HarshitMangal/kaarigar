@@ -106,10 +106,12 @@ const CARDS = {
     ['welcome-1', 'Namaste! Main Neha, Kaarigar se. Aap kya banana seekhna chahte hain?'],
     ['welcome-2', 'Hi! Neha here from Kaarigar. Tell me what you want to build and I will find the right track.'],
     ['welcome-3', 'Namaste, Kaarigar mein swagat hai. Coding pehle ki hai ya bilkul nayi shuruaat?'],
+    ['welcome-4', 'Namaste! Main Neha. Batao kya banana hai, main sahi track dhoondh deti hoon.'],
+    ['welcome-5', 'Hi, Neha here from Kaarigar. Aaj seekho, kal ship karo. Kahan se shuru karein?'],
   ],
-  class: [['class', 'Aapki free live class pakki. Saturday 11 AM, link yahin aayega.']],
-  seat: [['seat', 'Aapki seat 24 ghante ke liye hold par hai.']],
-  login: [['login', 'Yeh raha aapka login link. Ek baar chalta hai, 10 minute tak.']],
+  class: [['class', 'Aapki free live class pakki. Saturday 11 AM, link yahin aayega.'], ['class-2', 'Seat pakki! Saturday 11 AM, live. Link isi chat mein aayega.']],
+  seat: [['seat', 'Aapki seat 24 ghante ke liye hold par hai.'], ['seat-2', 'Seat hold par hai, 24 ghante tak. Payment link upar hai.']],
+  login: [['login', 'Yeh raha aapka login link. Ek baar chalta hai, 10 minute tak.'], ['login-2', 'Tap kijiye aur andar aaiye. Link ek baar chalta hai, 10 minute tak.']],
 };
 function card(b) {
   const list = CARDS[String(b.kind || 'welcome').toLowerCase()] || CARDS.welcome;
