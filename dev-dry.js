@@ -5,5 +5,5 @@ const os = require('node:os');
 const path = require('node:path');
 spawn(process.execPath, [path.join(__dirname, 'server.js')], {
   stdio: 'inherit',
-  env: { ...process.env, DRY_RUN: 'true', OTP_DEV: 'true', PORT: '3001', DATA_DIR: path.join(os.tmpdir(), 'kaarigar-dry') },
+  env: { ...process.env, DRY_RUN: 'true', OTP_DEV: 'true', DEMO_LOGIN: 'true', PORT: '3001', DATA_DIR: path.join(os.tmpdir(), 'kaarigar-dry') },
 });

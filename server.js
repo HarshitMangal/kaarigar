@@ -19,6 +19,9 @@ const PORT = Number(process.env.PORT || 3000);
 const PUBLIC = path.join(__dirname, 'public');
 // Dev mode returns the login code to the page. Set OTP_DEV=false once the WhatsApp login-code template is approved.
 const OTP_DEV = process.env.OTP_DEV !== 'false';
+// Demo mode lets a visitor open one of the seeded, fictional students without WhatsApp. Never a real account.
+const DEMO_LOGIN = process.env.DEMO_LOGIN === 'true';
+const isSeeded = (u) => Boolean(u && u.roll && /^9190000000\d\d$/.test(u.phone));
 const WA_NUMBER = process.env.WA_NUMBER || '919785671635';
 
 const TYPES = {
@@ -210,7 +213,13 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && p === '/api/auth/whatsapp') {
-      return send(res, 200, { url: 'https://wa.me/' + config.whatsappNumber + '?text=' + encodeURIComponent('Login'), number: config.whatsappNumber, codeLogin: OTP_DEV });
+      return send(res, 200, { url: 'https://wa.me/' + config.whatsappNumber + '?text=' + encodeURIComponent('Login'), number: config.whatsappNumber, demo: DEMO_LOGIN ? store.load().users.filter(isSeeded).map((u) => ({ roll: u.roll, name: u.name, track: trackById(u.track)?.name || '', week: u.week })) : [] });
+    }
+
+    if (req.method === 'POST' && p === '/api/auth/demo') {
+      const u = DEMO_LOGIN && store.findUserByRoll((await readJson(req)).roll);
+      if (!isSeeded(u)) return send(res, 404, { error: 'No demo student with that roll number.' });
+      return send(res, 200, { ok: true }, { 'Set-Cookie': auth.sessionCookie(req, auth.createSession(u.id)) });
     }
 
     if (req.method === 'POST' && p === '/api/auth/otp') {

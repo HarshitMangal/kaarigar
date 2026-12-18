@@ -261,3 +261,13 @@ body { font-size: 16px; }
 a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .auth-sub b { font-weight: 600; color: var(--ink); }
 #wa-err:empty { display: none; }
+
+/* Demo students on the login page */
+.demo { margin-top: 34px; padding-top: 22px; border-top: 1px solid rgba(24, 31, 57, .14); }
+.demo-h { font-size: 15px; color: var(--muted); margin-bottom: 6px; }
+.demo ul { list-style: none; margin: 0; padding: 0; }
+.demo button { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: baseline; width: 100%; padding: 11px 0; border: 0; border-bottom: 1px solid rgba(24, 31, 57, .08); background: none; color: var(--ink); font: inherit; font-size: 16px; text-align: left; cursor: pointer; transition: padding .3s var(--ease), color .2s; }
+.demo button:hover:not(:disabled) { padding-left: 8px; color: var(--saffron-d); }
+.demo button b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.demo button i { font-style: normal; font-size: 14px; color: var(--muted); }
+@media (max-width: 520px) { .demo button { grid-template-columns: 50px 1fr; } .demo button i { grid-column: 2; } }

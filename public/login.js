@@ -15,7 +15,20 @@
   const stepWait = $('#step-wait');
   fetch('/api/auth/whatsapp').then((r) => r.json()).then((d) => {
     if (d.url) { $('#wa-go').href = d.url; $('#wa-again').href = d.url; }
-    $('#code-alt').hidden = !d.codeLogin;
+    const list = d.demo || [];
+    $('#demo').hidden = !list.length;
+    for (const s of list) {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<b></b><span></span><i></i>';
+      b.children[0].textContent = s.roll;
+      b.children[1].textContent = s.name;
+      b.children[2].textContent = s.track + ', week ' + s.week;
+      b.addEventListener('click', async () => { b.disabled = true; const r = await post('/api/auth/demo', { roll: s.roll }); if (r.ok) location.href = '/app'; else { b.disabled = false; $('#wa-err').textContent = r.data.error || 'Could not open the demo.'; } });
+      li.appendChild(b);
+      $('#demo-list').appendChild(li);
+    }
   }).catch(() => {});
   if (new URLSearchParams(location.search).get('link') === 'bad') {
     $('#wa-err').textContent = 'That login link has expired or was already used. Ask for a new one.';
@@ -27,7 +40,6 @@
     if (w) w.textContent = 'Waiting for your link';
   });
   $('#wa-back').addEventListener('click', () => { stepWait.hidden = true; stepWa.hidden = false; });
-  $('#use-code').addEventListener('click', () => { stepWa.hidden = true; stepPhone.hidden = false; phoneIn.focus(); });
   // The link may open in another tab. When this one is looked at again, move on if we are logged in.
   const arrived = () => { if (!document.hidden) fetch('/api/me').then((r) => { if (r.ok) location.href = '/app'; }).catch(() => {}); };
   document.addEventListener('visibilitychange', arrived);

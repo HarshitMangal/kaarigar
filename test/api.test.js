@@ -115,3 +115,8 @@ test('WhatsApp login link: the agent gets a one-time link, a preview fetch does 
     assert.ok(w.url.startsWith('https://wa.me/91'));
   } finally { [cfg.webhookSecret, cfg.publicUrl] = saved; }
 });
+
+test('demo login is off unless DEMO_LOGIN is set', async () => {
+  assert.equal((await post('/api/auth/demo', { roll: '1001' })).status, 404);
+  assert.deepEqual((await (await fetch(base + '/api/auth/whatsapp')).json()).demo, []);
+});
