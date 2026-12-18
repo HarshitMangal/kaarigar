@@ -326,6 +326,7 @@ void main(){
     let mx = -200, my = -200, w = 30, h = 30, r = 15, held = null, shown = false, down = false;
     let pEl = null, pDirty = true;
     let mHit = null, mAt = 0, mBox = null, mText = null;
+    let keep = null, keepAt = 0;
     const meta = new WeakMap();
     const range = document.createRange();
     const release = () => { if (held) { held.style.transform = ''; held = null; } };
@@ -377,9 +378,16 @@ void main(){
         if (m && b.width < 240) { held = m; m.style.transform = 'translate(' + ((mx - (b.left + b.width / 2)) * 0.2).toFixed(1) + 'px,' + ((my - (b.top + b.height / 2)) * 0.28).toFixed(1) + 'px)'; }
       }
       if (!hit) release();
+      // Crossing the gap between two rows, the pointer is over nothing for a few
+      // frames. Hold the last shape through that, so the blob glides from row to
+      // row instead of collapsing to a dot and growing back.
+      let on = hit;
+      if (hit) { keep = [tx, ty, tw, th, tr]; keepAt = now; }
+      else if (!shot && !field && keep && now - keepAt < 150) { [tx, ty, tw, th, tr] = keep; on = lastHit; }
+      else keep = null;
       if (hit) { lastBox = mBox; }
-      if (lastHit && hit !== lastHit && lastBox) { sx = Math.min(lastBox.right - 12, Math.max(lastBox.left + 12, mx)); sy = lastBox.top + lastBox.height / 2; ss = Math.min(40, lastBox.height + 10); }
-      lastHit = hit;
+      if (lastHit && on !== lastHit && lastBox) { sx = Math.min(lastBox.right - 12, Math.max(lastBox.left + 12, mx)); sy = lastBox.top + lastBox.height / 2; ss = Math.min(40, lastBox.height + 10); }
+      lastHit = on;
       ss *= 0.9;
       stay.style.transform = 'translate3d(' + (sx - ss / 2).toFixed(1) + 'px,' + (sy - ss / 2).toFixed(1) + 'px,0)';
       stay.style.width = stay.style.height = (ss < 1 ? 0 : ss).toFixed(1) + 'px';
@@ -392,11 +400,13 @@ void main(){
       let px = tx, py = ty;
       blobs.forEach((b, i) => {
         if (!i) { // the head springs to its target; the tail always chases the real pointer
-          hvx = (hvx + (tx - b.x) * 0.2) * 0.66; hvy = (hvy + (ty - b.y) * 0.2) * 0.66;
+          const damp = on ? 0.5 : 0.66; // a wide bar settles on its row without bouncing past it
+          hvx = (hvx + (tx - b.x) * 0.2) * damp; hvy = (hvy + (ty - b.y) * 0.2) * damp;
           b.x += hvx; b.y += hvy; px = mx; py = my;
         } else { b.x += (px - b.x) * (EASE[i] + 0.1); b.y += (py - b.y) * (EASE[i] + 0.1); px = b.x; py = b.y; }
         const bw = i ? SIZES[i] : w, bh = i ? SIZES[i] : h;
-        const sq = i || hit || shot ? '' : ' rotate(' + Math.atan2(vy, vx).toFixed(3) + 'rad) scale(' + (1 + sp * 0.5).toFixed(3) + ',' + (1 - sp * 0.28).toFixed(3) + ')';
+        // lean into the movement only while it is a small round drop; a wide bar that is still shrinking must not swing round
+        const sq = i || on || shot || w > 46 || h > 46 ? '' : ' rotate(' + Math.atan2(vy, vx).toFixed(3) + 'rad) scale(' + (1 + sp * 0.5).toFixed(3) + ',' + (1 - sp * 0.28).toFixed(3) + ')';
         b.el.style.transform = 'translate3d(' + (b.x - bw / 2).toFixed(1) + 'px,' + (b.y - bh / 2).toFixed(1) + 'px,0)' + sq;
         if (!i) { b.el.style.width = bw.toFixed(1) + 'px'; b.el.style.height = bh.toFixed(1) + 'px'; b.el.style.borderRadius = r.toFixed(1) + 'px'; }
       });
