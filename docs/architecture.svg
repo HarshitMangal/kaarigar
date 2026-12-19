@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" font-family="'Host Grotesk', 'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#181F39"/></marker>
+    <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#FA6C09"/></marker>
+  </defs>
+  <rect width="1200" height="660" fill="#FAF6ED"/>
+  <text x="40" y="52" font-size="26" font-weight="600" fill="#181F39" letter-spacing="-1">Kaarigar: how a lead moves</text>
+  <text x="40" y="78" font-size="14" fill="#72717A">Kipps holds the conversation and the lead record. The Kaarigar server holds the rules.</text>
+
+  <!-- column titles -->
+  <g font-size="12" fill="#72717A" letter-spacing="1.5">
+    <text x="40" y="124">PEOPLE</text><text x="330" y="124">KIPPS.AI</text><text x="700" y="124">KAARIGAR SERVER (Node, Railway)</text>
+  </g>
+
+  <!-- people -->
+  <g fill="#FCF9F2" stroke="#DDD6C7">
+    <rect x="40" y="140" width="210" height="74"/><rect x="40" y="236" width="210" height="74"/><rect x="40" y="332" width="210" height="74"/><rect x="40" y="520" width="210" height="74"/>
+  </g>
+  <g fill="#181F39" font-size="16" font-weight="600">
+    <text x="58" y="170">Lead on WhatsApp</text><text x="58" y="266">Lead on the website</text><text x="58" y="362">Lead on a phone call</text><text x="58" y="550">Human counsellor</text>
+  </g>
+  <g fill="#72717A" font-size="13">
+    <text x="58" y="194">messages +91 97856 71635</text><text x="58" y="290">books a free live class</text><text x="58" y="386">calls the admissions line</text><text x="58" y="574">gets the alert and the summary</text>
+  </g>
+
+  <!-- kipps -->
+  <rect x="320" y="140" width="300" height="454" fill="#181F39"/>
+  <g fill="#FAF6ED" font-size="16" font-weight="600">
+    <text x="344" y="178">WhatsApp Agent "Neha"</text><text x="344" y="300">Voice Agent "Neha"</text><text x="344" y="408">Contacts (CMS)</text><text x="344" y="522">WhatsApp templates</text>
+  </g>
+  <g fill="#B9BED3" font-size="13">
+    <text x="344" y="200">qualifies in Hinglish, calls 9 functions</text><text x="344" y="220">sends cards, video, login links</text>
+    <text x="344" y="322">same rules on a call, 4 functions</text><text x="344" y="342">roll number + pass before details</text>
+    <text x="344" y="430">stage, score, band, reasons,</text><text x="344" y="450">next_followup_at, bot summary</text><text x="344" y="470">tags: hot / warm / cold, needs-human</text>
+    <text x="344" y="544">welcome, syllabus, 2 follow-ups, class</text><text x="344" y="564">and payment reminders, counsellor alert</text>
+  </g>
+  <g stroke="#3A4468"><path d="M344 244H596M344 366H596M344 488H596"/></g>
+
+  <!-- server -->
+  <g fill="#FCF9F2" stroke="#DDD6C7">
+    <rect x="700" y="140" width="460" height="96"/><rect x="700" y="254" width="460" height="96"/><rect x="700" y="368" width="460" height="96"/><rect x="700" y="482" width="460" height="112"/>
+  </g>
+  <g fill="#181F39" font-size="16" font-weight="600">
+    <text x="720" y="172">1. SAVE</text><text x="720" y="286">2. DECIDE and ACT</text><text x="720" y="400">3. FOLLOW UP</text><text x="720" y="514">4. ESCALATE and SERVE</text>
+  </g>
+  <g fill="#3A3F55" font-size="13">
+    <text x="720" y="196">/api/leads and /agent/lead-started upsert the contact,</text><text x="720" y="216">give it a first score and send the welcome template.</text>
+    <text x="720" y="310">/agent/qualified scores 0-100. Hot goes to a human, warm gets the</text><text x="720" y="330">syllabus, cold is nurtured, ready-to-pay gets a payment link.</text>
+    <text x="720" y="424">A timer reads next_followup_at from Contacts every few minutes and</text><text x="720" y="444">walks each stage's ladder: nudge, nudge, then lost or a human.</text>
+    <text x="720" y="538">/agent/escalate tags needs-human, alerts the counsellor, can ring</text><text x="720" y="558">the lead. /agent/student-lookup, login-link, catalog and card serve</text><text x="720" y="578">enrolled students and the dashboard.</text>
+  </g>
+
+  <!-- arrows -->
+  <g stroke="#181F39" stroke-width="1.6" fill="none" marker-end="url(#a)">
+    <path d="M250 177H318" marker-start="url(#a)"/>
+    <path d="M250 369H286V300H318" marker-start="url(#a)"/>
+    <path d="M250 273H286V96H930V138"/>
+  </g>
+  <g stroke="#FA6C09" stroke-width="1.8" fill="none" marker-end="url(#s)">
+    <path d="M620 188H698"/>
+    <path d="M620 310H660V302H698"/>
+    <path d="M698 416H620"/>
+    <path d="M698 530H620"/>
+    <path d="M320 557H252"/>
+  </g>
+  <g font-size="11.5" fill="#DD5B00">
+    <text x="626" y="180">function calls</text><text x="626" y="408">contact fields</text><text x="626" y="522">send template</text><text x="266" y="548">alert</text>
+  </g>
+  <text x="640" y="88" font-size="11.5" fill="#72717A">form post goes straight to the server</text>
+  <text x="40" y="636" font-size="12" fill="#72717A">Orange: calls between Kipps and the server. Navy: people talking to Kipps or the site.</text>
+</svg>
