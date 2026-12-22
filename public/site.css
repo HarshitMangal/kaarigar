@@ -1349,3 +1349,10 @@ main { overflow-x: clip; }
 .lede-call { display: block; width: fit-content; margin-top: 18px; font-size: 15px; line-height: 22px; letter-spacing: 0; text-shadow: none; }
 .lede-call b { display: block; font-weight: 600; font-size: 18px; line-height: 26px; letter-spacing: -0.02em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .lede-call span { opacity: .78; }
+
+/* ---------- phone field: the +91 was paper on paper, and the rule began after it ---------- */
+.open .book .phone { align-items: center; border-bottom: 1px solid rgba(24, 31, 57, .3); transition: border-color .2s; }
+.open .book .phone:focus-within { border-bottom-color: var(--saffron); }
+.open .book .phone span { color: var(--mute); }
+.open .book .phone input { flex: 1; min-width: 0; border-bottom: 0; }
+.open .book .field.invalid .phone { border-bottom-color: #C6321A; }
