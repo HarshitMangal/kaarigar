@@ -189,3 +189,26 @@ test('roll and pass log in on the site, and share the lock with the call', async
   assert.equal((await post({ roll: '1005', pass: '8063' })).status, 429);
   assert.equal((await (await agent('/agent/student-lookup', { roll_no: '1005', pass: '8063' })).json()).locked, true);
 });
+
+test('voice first: a caller qualified on the call is saved, scored and booked through book_consultation', voiceMode('', async () => {
+  const warm = await (await agent('/agent/book-consultation', { phone_number: '9876500021', name: 'Meera', slot: 'Saturday 11 AM free class', topic: 'track=python; timeline=next_3_months; budget=slightly_below; decides=self; level=new' })).json();
+  assert.equal(warm.band, 'warm');
+  assert.equal(warm.stage, 'demo_booked');
+  assert.ok(warm.actions.includes('reminder_scheduled'));
+  const saved = Object.assign({}, ...writes().filter((w) => w.path.includes('/contacts/')).map((w) => w.body.custom_fields));
+  assert.equal(saved.stage, 'demo_booked');
+  assert.equal(saved.lead_channel, 'voice_inbound');
+  assert.equal(saved.course_interest, 'Python and Data');
+  assert.equal(saved.lead_band, 'warm');
+  assert.equal(new Date(new Date(saved.demo_at).getTime() + 330 * 60000).getUTCDay(), 6);
+  kipps.sent.length = 0;
+  const hot = await (await agent('/agent/book-consultation', { phone_number: '9876500022', name: 'Arjun', slot: 'Saturday 11 AM free class', topic: 'track=fullstack, timeline=this_week, budget=within, decides=self, fees=yes' })).json();
+  assert.equal(hot.band, 'hot');
+  assert.equal(hot.stage, 'with_counsellor');
+  assert.ok(writes().some((w) => (w.body.tags || []).includes('needs-human')));
+  assert.match(hot.say, /counsellor/);
+  kipps.sent.length = 0;
+  const plain = await (await agent('/agent/book-consultation', { phone_number: '9876500023', name: 'Dev', slot: 'Sunday 5 PM', topic: 'Fees for my son' })).json();
+  assert.equal(plain.lead, undefined);
+  assert.equal(plain.topic, 'Fees for my son');
+}));

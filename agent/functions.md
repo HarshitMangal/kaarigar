@@ -1,5 +1,9 @@
 # Agent functions (Kipps function calling)
 
+Voice first: the voice agent uses `get_catalog`, `book_consultation`, `student_lookup` and `escalate_to_human`.
+A new lead is saved and scored by `book_consultation` when its `topic` is a lead line, see `voice-prompt.md`.
+The rest of this file is the WhatsApp agent, which is parked until Meta verifies the number.
+
 Add these to the Kipps WhatsApp agent. Each is an HTTP `POST` to the Kaarigar server with the header
 `X-Kaarigar-Secret: <WEBHOOK_SECRET>` (or `?secret=` in the URL). Without the secret the server answers 401.
 
