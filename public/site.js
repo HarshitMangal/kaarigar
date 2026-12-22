@@ -541,37 +541,32 @@ void main(){
   // path under it is flat. Between checkpoints the path is one arc, and the number rides
   // it: it lifts, leans into the curve, opens up a little in the air, becomes the next
   // number at the top and lands flat. A thin line of the arc trails behind it.
-  let arcEls = null, arcW = [], arcSeg = -1, arcLen = 0;
+  // ONE upright number above the "You" dot. It always reads the week you are on, the same
+  // week the counter shows, and lifts a little while you are between checkpoints. Plain text,
+  // not text on a path: a path drops the last digit when it runs short, and two numbers
+  // cross-fading over each other read as a flicker.
+  let arcEls = null, arcSeg = -1, arcShown = '';
   const arcBuild = () => {
     const cs = getComputedStyle($('.hz-num', stops[0]));
-    ink.innerHTML = '<path id="hz-arc" fill="none"/><path class="hz-trail" fill="none"/><text><textPath href="#hz-arc"></textPath></text><text><textPath href="#hz-arc"></textPath></text>';
-    const tx = $$('text', ink), tp = $$('textPath', ink);
-    tx.forEach((x) => { x.style.fontFamily = cs.fontFamily; x.style.fontWeight = cs.fontWeight; x.style.fontSize = cs.fontSize; x.style.letterSpacing = cs.letterSpacing; });
-    arcEls = { path: $('#hz-arc', ink), trail: $('.hz-trail', ink), tx, tp, fs: parseFloat(cs.fontSize) };
-    arcW = labels.map((l) => { tp[0].textContent = l; return tx[0].getComputedTextLength(); });
-    arcSeg = -1;
+    ink.innerHTML = '<text></text>';
+    const tx = $('text', ink);
+    tx.style.fontFamily = cs.fontFamily; tx.style.fontWeight = cs.fontWeight; tx.style.fontSize = cs.fontSize; tx.style.letterSpacing = cs.letterSpacing;
+    tx.style.fontVariantNumeric = 'tabular-nums';
+    arcEls = { tx, fs: parseFloat(cs.fontSize) };
+    // the slots were measured wherever the track had scrolled to: take that shift back out
+    const shift = parseFloat(hzTrack.style.getPropertyValue('--off')) || 0, g = geo[0];
+    tx.setAttribute('x', (g.x + shift).toFixed(1)); tx.setAttribute('y', (g.y + 134 * g.s).toFixed(1));
+    arcShown = '';
   };
-  const arcDraw = (pos) => {
+  const arcDraw = (pos, week) => {
     if (!ink) return;
     if (!geo) { arcGeo(); arcBuild(); }
     const i = Math.max(0, Math.min(stops.length - 2, Math.floor(pos))), t = Math.max(0, Math.min(1, pos - i)), E = arcEls;
-    if (i !== arcSeg) {
-      arcSeg = i;
-      const A = geo[i], B = geo[i + 1], y = A.y + 134 * A.s, x0 = A.x, xa = A.x + arcW[i], x1 = B.x, xb = B.x + arcW[i + 1], mid = (xa + x1) / 2, top = y - E.fs * 0.4, c = (x1 - xa) * 0.22;
-      const d = 'M' + x0 + ' ' + y + 'L' + xa + ' ' + y + 'C' + (xa + c) + ' ' + y + ' ' + (mid - c) + ' ' + top + ' ' + mid + ' ' + top + 'C' + (mid + c) + ' ' + top + ' ' + (x1 - c) + ' ' + y + ' ' + x1 + ' ' + y + 'L' + xb + ' ' + y;
-      E.path.setAttribute('d', d); E.trail.setAttribute('d', d);
-      arcLen = E.path.getTotalLength();
-      E.tp[0].textContent = labels[i]; E.tp[1].textContent = labels[i + 1];
-    }
-    const k = ease(t), air = Math.sin(Math.PI * k), off = k * (arcLen - arcW[i + 1]), mix = ease(Math.max(0, Math.min(1, (t - 0.38) / 0.24)));
-    E.tp[0].setAttribute('startOffset', off.toFixed(1)); E.tp[1].setAttribute('startOffset', off.toFixed(1));
-    E.tx[0].style.opacity = (1 - mix).toFixed(3); E.tx[1].style.opacity = mix.toFixed(3);
-    const sp = (parseFloat(E.tx[0].style.letterSpacing) || 0);
-    E.tp[0].style.letterSpacing = E.tp[1].style.letterSpacing = (air * E.fs * 0.06).toFixed(2) + 'px';
-    const tail = air * arcLen * 0.3;
-    E.trail.style.strokeDasharray = tail.toFixed(1) + ' ' + (arcLen + 10).toFixed(1);
-    E.trail.style.strokeDashoffset = (-(Math.max(0, off - tail))).toFixed(1);
-    E.trail.style.opacity = air.toFixed(3);
+    const label = pad(week);
+    if (label !== arcShown) { arcShown = label; E.tx.textContent = label; }
+    const lift = Math.sin(Math.PI * ease(t)) * E.fs * 0.07;
+    // the track slides left under the dot; the number moves right by the same amount, so it stays put
+    E.tx.style.transform = 'translate3d(' + (pos * hzSpan / (stops.length - 1)).toFixed(1) + 'px,' + (-lift).toFixed(2) + 'px,0)';
   };
   let cvWeek = -1, cvMile = -1, cP = 0, cTo = 0, cOn = false, hzSpan = 0, hzW = 1, hzStep = -1;
   let hzPos = null, hzVel = 0, hzOn = false, hzLast = 0;
@@ -580,10 +575,10 @@ void main(){
     const off = pos * hzSpan / (stops.length - 1);
     hzTrack.style.setProperty('--off', off.toFixed(1));
     hzFill.style.transform = 'scaleX(' + ((stops[0].offsetLeft + off) / hzW).toFixed(4) + ')';
-    arcDraw(pos);
     const i = Math.max(0, Math.min(stops.length - 2, Math.floor(pos)));
     const wa = Number(stops[i].dataset.w), wb = Number(stops[i + 1].dataset.w);
     const week = Math.round(wa + (wb - wa) * ease(Math.max(0, Math.min(1, pos - i))));
+    arcDraw(pos, week);
     if (week !== cvWeek) { cvWeek = week; $('#cv-n').textContent = pad(week); $('#cv-tag').textContent = 'Week ' + pad(week); }
     const m = Math.max(0, Math.min(stops.length - 1, Math.round(pos)));
     if (m !== cvMile) {
