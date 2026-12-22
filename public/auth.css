@@ -270,7 +270,11 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .demo button:hover:not(:disabled) { padding-left: 8px; color: var(--saffron-d); }
 .demo button b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .demo button i { font-style: normal; font-size: 14px; color: var(--muted); }
-@media (max-width: 520px) { .demo button { grid-template-columns: 50px 1fr; } .demo button i { grid-column: 2; } }
+/* name on one line, pass and track on the line under it */
+.demo button { grid-template-columns: 56px 1fr; row-gap: 2px; }
+.demo button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.demo button i { grid-column: 2; }
+@media (max-width: 520px) { .demo button { grid-template-columns: 50px 1fr; } }
 
 
 /* ---------- one reveal for everything ----------
