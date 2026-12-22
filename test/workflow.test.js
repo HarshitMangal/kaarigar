@@ -149,6 +149,18 @@ test('memory: every touch is remembered and read back to the voice agent', async
   assert.equal((await agent('/kipps/call-ended', {}, 'wrong')).status, 401);
 });
 
+test('on-call memory: a note books nothing and is read back during the same call', async () => {
+  const n = await (await agent('/agent/book-consultation', { phone_number: '9812344444', name: 'Ritu', slot: 'note', topic: 'name=Ritu; wants=python for data job; level=new; pending=asked fee' })).json();
+  assert.equal(n.noted, true);
+  assert.equal(n.booked, undefined);
+  assert.ok(n.this_call.some((t) => /wants=python/.test(t)));
+  const m = (await (await agent('/agent/student-lookup', { phone_number: '9812344444' })).json()).memory;
+  assert.equal(m.name, 'Ritu');
+  assert.ok(m.this_call.some((t) => /pending=asked fee/.test(t)));
+  assert.equal(m.known_facts.booked_slot, undefined);
+  assert.equal(m.already_confirmed, undefined);
+});
+
 test('yes is final: after a confirmed slot there is no second booking, no call-back and no follow-up call', async () => {
   const lead = 'track=ai; timeline=next_3_months; budget=within; decides=self; level=some; fees=no; discount=no';
   const first = await (await agent('/agent/book-consultation', { phone_number: '9812322222', name: 'Arjun', slot: 'Saturday 11 AM free class', topic: lead })).json();

@@ -141,7 +141,8 @@ const AGENT_ROUTES = {
   '/agent/student-lookup': (b) => wf.studentLookup(b),
   '/agent/catalog': () => wf.catalogInfo(),
   '/agent/card': (b) => card(b),
-  '/agent/book-consultation': (b) => wf.bookConsultation(b),
+  // slot "note" is Neha's on-call memory: it saves a note and books nothing.
+  '/agent/book-consultation': (b) => (memory.isCallNote(b) ? memory.callNote(b) : wf.bookConsultation(b)),
   '/agent/request-call': (b) => wf.requestCall(b),
   '/payments/webhook': async (b) => { const r = await wf.onPaymentReceived(b); store.enroll(b.phone, b.track); return r; },
   '/followups/run': () => wf.runFollowups(),
@@ -227,7 +228,7 @@ const server = http.createServer(async (req, res) => {
         // Read before this request is written down, so a caller's first lookup says "first contact".
         const known = p === '/agent/student-lookup' && body.phone ? await memory.recall(body.phone) : null;
         const result = await AGENT_ROUTES[p](body);
-        if (p !== '/agent/memory') memory.note(p, body, result);
+        if (p !== '/agent/memory' && !result.nothing_booked) memory.note(p, body, result);
         if (known) result.memory = known;
         console.log(p, JSON.stringify(result).slice(0, 300));
         return send(res, 200, result);
