@@ -153,7 +153,7 @@ const calls = () => kipps.sent.filter((c) => c.path === 'voice-call').map((c) =>
 
 test('voice first: a form lead gets a call from Neha, no template', voiceMode('https://kipps.example/trigger', async () => {
   const r = await wf.onNewLead({ name: 'Riya', phone: '9876500011', track: 'python', level: 'new' });
-  assert.deepEqual(r.actions, ['contact_saved', 'welcome_call_requested']);
+  assert.deepEqual(r.actions, ['welcome_call_requested', 'contact_saved']); // the call goes out first
   assert.deepEqual(templates(), []);
   assert.equal(calls().length, 1);
   assert.equal(calls()[0].phone_number, '+919876500011');
