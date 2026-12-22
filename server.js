@@ -255,7 +255,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && p === '/api/auth/whatsapp') {
-      return send(res, 200, { url: 'https://wa.me/' + config.whatsappNumber + '?text=' + encodeURIComponent('Login'), number: config.whatsappNumber, voice: config.voice.number, demo: DEMO_LOGIN ? store.load().users.filter(isSeeded).map((u) => ({ roll: u.roll, name: u.name, track: trackById(u.track)?.name || '', week: u.week })) : [] });
+      return send(res, 200, { url: 'https://wa.me/' + config.whatsappNumber + '?text=' + encodeURIComponent('Login'), number: config.whatsappNumber, voice: config.voice.number, demo: DEMO_LOGIN ? store.load().users.filter(isSeeded).map((u) => ({ roll: u.roll, pass: u.pass, name: u.name, track: trackById(u.track)?.name || '', week: u.week })) : [] });
     }
 
     if (req.method === 'POST' && p === '/api/auth/demo') {

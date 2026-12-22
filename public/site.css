@@ -640,6 +640,7 @@ main { padding-top: 0; }
 /* header: brand left, actions together on the right */
 .top-in { gap: var(--s2); }
 .top-book { position: static; margin-left: auto; }
+.top-book + .top-book { margin-left: 0; }
 
 
 /* ---------- header states ---------- */

@@ -27,7 +27,8 @@
       b.innerHTML = '<b></b><span></span><i></i>';
       b.children[0].textContent = s.roll;
       b.children[1].textContent = s.name;
-      b.children[2].textContent = s.track + ', week ' + s.week;
+      // Demo students are made up, so their pass is shown: the same roll and pass work on a call with Neha.
+      b.children[2].textContent = (s.pass ? 'Pass ' + s.pass + ' \u00b7 ' : '') + s.track + ', week ' + s.week;
       b.addEventListener('click', async () => { b.disabled = true; const r = await post('/api/auth/demo', { roll: s.roll }); if (r.ok) location.href = '/app'; else { b.disabled = false; err.textContent = r.data.error || 'Could not open the demo.'; } });
       li.appendChild(b);
       $('#demo-list').appendChild(li);
