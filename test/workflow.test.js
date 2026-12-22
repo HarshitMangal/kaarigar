@@ -149,6 +149,25 @@ test('memory: every touch is remembered and read back to the voice agent', async
   assert.equal((await agent('/kipps/call-ended', {}, 'wrong')).status, 401);
 });
 
+test('yes is final: after a confirmed slot there is no second booking, no call-back and no follow-up call', async () => {
+  const lead = 'track=ai; timeline=next_3_months; budget=within; decides=self; level=some; fees=no; discount=no';
+  const first = await (await agent('/agent/book-consultation', { phone_number: '9812322222', name: 'Arjun', slot: 'Saturday 11 AM free class', topic: lead })).json();
+  assert.equal(first.booked, true);
+  assert.ok(first.actions.includes('calls_stopped'));
+  const again = await (await agent('/agent/book-consultation', { phone_number: '9812322222', name: 'Arjun', slot: 'Sunday 5 PM', topic: lead })).json();
+  assert.equal(again.already_booked, true);
+  assert.equal(again.slot, 'Saturday 11 AM free class');
+  const m = (await (await agent('/agent/student-lookup', { phone_number: '9812322222' })).json()).memory;
+  assert.equal(m.known_facts.response, 'yes');
+  assert.ok(m.already_confirmed);
+  const wf = require('../lib/workflow');
+  const r = await wf.onNewLead({ phone: '919812322222', name: 'Arjun', track: 'ai', level: 'new' });
+  assert.deepEqual(r.actions, ['already_confirmed_no_call']);
+  const actions = [];
+  assert.equal(await wf.reach(actions, 'followup1', { phone: '919812322222' }, 't', [], 'why'), false);
+  assert.deepEqual(actions, ['followup1_skipped_already_confirmed']);
+});
+
 test('agent card: random welcome design, booleans sent as text are read as booleans', async () => {
   const seen = new Set();
   for (let i = 0; i < 40; i++) seen.add((await (await agent('/agent/card', { kind: 'welcome' })).json()).asset_name);

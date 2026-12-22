@@ -141,7 +141,7 @@
   const t = me.track;
   const APPLICANT = {
     home: { title: 'Home', render: () => page(
-      ['Today', `<h1>Free class, Saturday 11 AM</h1><p class="lead">Write and run your first program, live with a batch.</p><p class="meta">90 minutes ${dot} Neha calls an hour before with the link</p><div class="btn-row">${waLink('Meri Saturday ki free class confirm karo', 'Call Neha to confirm', 'btn')}</div>`],
+      ['Today', `<h1>Free class, Saturday 11 AM</h1><p class="lead">Write and run your first program, live with a batch.</p><p class="meta">90 minutes ${dot} The link shows here an hour before</p><div class="btn-row">${waLink('Meri Saturday ki free class confirm karo', 'Call Neha to confirm', 'btn')}</div>`],
       ['Your steps', `<ul class="rows">
         <li><span class="what">Account created</span><span class="tag">Done</span></li>
         <li><span class="what">Attend a free class</span><span class="tag warm">Now</span></li>
