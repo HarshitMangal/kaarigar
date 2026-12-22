@@ -17,69 +17,37 @@
     <a class="logo" href="/" aria-label="Kaarigar home"><span>kaarigar</span></a>
 
     <div class="auth-box">
-      <!-- step 1: one message on WhatsApp -->
-      <div id="step-wa" class="step">
-        <h1 class="auth-title">Log in with WhatsApp</h1>
-        <p class="auth-sub">Send us one message. Neha replies with your login link. No password, no code.</p>
-        <a class="btn" id="wa-go" href="https://wa.me/919785671635?text=Login" target="_blank" rel="noopener">Continue on WhatsApp</a>
-        <p class="err" id="wa-err"></p>
-        <p class="auth-fine">New here? Logging in creates your account. <a class="ul" href="/#book">Or book a free class first</a>.</p>
-        <div class="demo" id="demo" hidden><p class="demo-h">Just looking? Open a demo student</p><ul id="demo-list"></ul></div>
-      </div>
-
-      <!-- step 1b: waiting for the link -->
-      <div id="step-wait" class="step" hidden>
-        <h1 class="auth-title">Check WhatsApp</h1>
-        <p class="auth-sub">Send the message <b>Login</b> to Neha. She replies with a link. Tap it and you are in. The link works once, for 10 minutes.</p>
-        <a class="btn" id="wa-again" href="https://wa.me/919785671635?text=Login" target="_blank" rel="noopener">Open WhatsApp again</a>
-        <p class="auth-fine"><button type="button" class="link-btn" id="wa-back">Back</button></p>
-      </div>
-
-      <!-- test mode: phone -->
-      <form id="step-phone" class="step" novalidate hidden>
-        <h1 class="auth-title">Log in with a code</h1>
-        <p class="auth-sub">Test mode. The 6-digit code is shown on this page.</p>
+      <!-- roll number and pass: the same two things Neha asks for on a call -->
+      <form id="step-roll" class="step" novalidate>
+        <h1 class="auth-title">Log in with your roll number</h1>
+        <p class="auth-sub">The same roll number and 4 digit pass that Neha asks for when you call.</p>
         <div class="field">
-          <label for="phone">WhatsApp number</label>
-          <div class="phone"><span class="cc">+91</span><input id="phone" name="phone" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" maxlength="11" /></div>
-          <p class="err" id="phone-err"></p>
+          <label for="roll">Roll number</label>
+          <div class="phone"><input id="roll" name="roll" inputmode="numeric" autocomplete="username" placeholder="1003" maxlength="7" /></div>
         </div>
-        <button class="btn" type="submit" id="send">Send code</button>
-        <p class="auth-fine">New here? Logging in creates your account. <a class="ul" href="/#book">Or book a free class first</a>.</p>
-      </form>
-
-      <!-- step 2: code -->
-      <form id="step-code" class="step" novalidate hidden>
-        <h1 class="auth-title">Enter the code</h1>
-        <p class="auth-sub">Sent to <b id="sent-to"></b> on WhatsApp. <button type="button" class="link-btn" id="change">Change number</button></p>
-        <div class="otp" id="otp" role="group" aria-label="6-digit code">
-          <input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Digit 1" />
-          <input inputmode="numeric" maxlength="1" aria-label="Digit 2" />
-          <input inputmode="numeric" maxlength="1" aria-label="Digit 3" />
-          <span class="otp-gap" aria-hidden="true"></span>
-          <input inputmode="numeric" maxlength="1" aria-label="Digit 4" />
-          <input inputmode="numeric" maxlength="1" aria-label="Digit 5" />
-          <input inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+        <div class="field">
+          <label for="pass">4 digit pass</label>
+          <div class="phone"><input id="pass" name="pass" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" /></div>
         </div>
-        <p class="err" id="code-err"></p>
-        <button class="btn" type="submit" id="verify">Log in</button>
-        <p class="auth-fine"><button type="button" class="link-btn" id="resend" disabled>Resend code</button> <span id="resend-in" class="mono"></span></p>
-        <p class="dev-note" id="dev-note" hidden><b>Test mode.</b> WhatsApp delivery is switched off on this server, so the code is shown on the right.</p>
+        <button class="btn" type="submit" id="go">Log in</button>
+        <p class="err" id="wa-err" role="alert"></p>
+        <p class="auth-fine">Forgot them? <a class="ul" id="call" href="tel:+912264233269">Call Neha on 022 6423 3269</a>. New here? <a class="ul" href="/#book">Book a free class first</a>.</p>
+        <div class="demo" id="demo" hidden><p class="demo-h">Just looking? Open a demo student</p><ul id="demo-list"></ul></div>
       </form>
     </div>
 
-    <p class="auth-foot">Login links work once and expire in 10 minutes. Never forward yours.</p>
+    <p class="auth-foot">Five wrong tries lock a roll number for 15 minutes. Never share your pass.</p>
   </section>
 
   <aside class="auth-side" id="auth-side">
     <div class="side-in">
     <p class="side-line"><span>Pick up</span><span>where you</span><span>left off.</span></p>
     <ol class="side-steps">
-      <li><b>1</b><span>Send "Login" on WhatsApp</span></li>
-      <li><b>2</b><span>A login link lands in your chat</span></li>
+      <li><b>1</b><span>Your roll number</span></li>
+      <li><b>2</b><span>Your 4 digit pass</span></li>
       <li><b>3</b><span>You are back at your bench</span></li>
     </ol>
-    <div class="side-msg" id="ps-body" aria-live="polite"><p class="ps-wait" id="ps-wait">Waiting for your message</p></div>
+    <div class="side-msg"><p class="side-call">On a call, Neha asks for the same two.</p></div>
     </div>
   </aside>
 </main>

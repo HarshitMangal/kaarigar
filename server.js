@@ -18,7 +18,7 @@ const wf = require('./lib/workflow');
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC = path.join(__dirname, 'public');
 // Dev mode returns the login code to the page. Set OTP_DEV=false once the WhatsApp login-code template is approved.
-const OTP_DEV = process.env.OTP_DEV !== 'false';
+const OTP_DEV = process.env.OTP_DEV === 'true';
 // Demo mode lets a visitor open one of the seeded, fictional students without WhatsApp. Never a real account.
 const DEMO_LOGIN = process.env.DEMO_LOGIN === 'true';
 const isSeeded = (u) => Boolean(u && u.roll && /^9190000000\d\d$/.test(u.phone));
@@ -67,7 +67,7 @@ function validateLead(b) {
   if (!phone) return { error: 'Enter a 10-digit Indian mobile number.' };
   if (!trackById(b.track)) return { error: 'Pick a course.' };
   if (!LEVELS.has(b.level)) return { error: 'Pick how much you have coded.' };
-  if (b.consent !== true) return { error: 'WhatsApp consent is required.' };
+  if (b.consent !== true) return { error: 'Consent to be called is required.' };
   return {
     lead: {
       name, phone, track: b.track, level: b.level,
@@ -172,6 +172,8 @@ function publicUser(u) {
     track: t ? { id: t.id, name: t.name, weeks: t.weeks, stack: t.stack, fee: t.fee, monthly: t.monthly, months: t.months } : null,
     cohort: COHORT,
     whatsapp: WA_NUMBER,
+    voice: config.voice.number,
+    roll: u.roll || null,
   };
   if (u.status !== 'enrolled') return { ...base, level: u.level || null };
   const topics = (CURRICULUM[u.track] || {})[u.week] || [t?.stack || ''];
@@ -203,7 +205,7 @@ const server = http.createServer(async (req, res) => {
       // SAVE in Kipps Contacts, score, and send the WhatsApp welcome. Runs after the reply: the lead is
       // already stored here, so a slow or failing Kipps call never holds up or fails the form.
       wf.onNewLead(lead).then((r) => console.log('[lead]', lead.phone, JSON.stringify(r)), (e) => console.error('[lead] Kipps:', e.message));
-      return send(res, 200, { ok: true });
+      return send(res, 200, { ok: true, voice: config.voice.number, callback: Boolean(config.voice.callWebhookUrl) && !config.whatsapp.send });
     }
 
     if (req.method === 'POST' && AGENT_ROUTES[p]) {
@@ -237,12 +239,23 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && p === '/api/auth/whatsapp') {
-      return send(res, 200, { url: 'https://wa.me/' + config.whatsappNumber + '?text=' + encodeURIComponent('Login'), number: config.whatsappNumber, demo: DEMO_LOGIN ? store.load().users.filter(isSeeded).map((u) => ({ roll: u.roll, name: u.name, track: trackById(u.track)?.name || '', week: u.week })) : [] });
+      return send(res, 200, { url: 'https://wa.me/' + config.whatsappNumber + '?text=' + encodeURIComponent('Login'), number: config.whatsappNumber, voice: config.voice.number, demo: DEMO_LOGIN ? store.load().users.filter(isSeeded).map((u) => ({ roll: u.roll, name: u.name, track: trackById(u.track)?.name || '', week: u.week })) : [] });
     }
 
     if (req.method === 'POST' && p === '/api/auth/demo') {
       const u = DEMO_LOGIN && store.findUserByRoll((await readJson(req)).roll);
       if (!isSeeded(u)) return send(res, 404, { error: 'No demo student with that roll number.' });
+      return send(res, 200, { ok: true }, { 'Set-Cookie': auth.sessionCookie(req, auth.createSession(u.id)) });
+    }
+
+    // Roll number and pass: the same two things Neha asks for on a call.
+    if (req.method === 'POST' && p === '/api/auth/roll') {
+      const b = await readJson(req);
+      const u = store.findUserByRoll(b.roll);
+      if (!u || !/^\d{4}$/.test(String(b.pass || ''))) return send(res, 400, { error: 'Enter your roll number and 4 digit pass.' });
+      const r = wf.checkPass(u, b.pass);
+      if (r === 'locked') return send(res, 429, { error: 'Too many wrong tries for this roll number. Try again in 15 minutes.' });
+      if (r !== 'ok') return send(res, 400, { error: 'Roll number and pass do not match.' });
       return send(res, 200, { ok: true }, { 'Set-Cookie': auth.sessionCookie(req, auth.createSession(u.id)) });
     }
 

@@ -9,8 +9,9 @@
   if (res.status === 401) { location.href = '/login'; return; }
   const me = await res.json();
 
-  const wa = (text) => `https://wa.me/${me.whatsapp}?text=${encodeURIComponent(text)}`;
-  const waLink = (text, label, cls = 'link') => `<a class="${cls}" href="${wa(text)}" target="_blank" rel="noopener">${label}</a>`;
+  // Voice first: every ask is a call to Neha. The text is what the student will say, shown as a hint on hover.
+  const wa = () => `tel:+${me.voice}`;
+  const waLink = (text, label, cls = 'link') => `<a class="${cls}" href="${wa()}" title="Say: ${esc(text)}">${label}</a>`;
   const first = (me.name || '').split(' ')[0];
   const enrolled = me.status === 'enrolled';
   const dot = '<i class="dot"></i>';
@@ -61,14 +62,14 @@
     <p class="when"><span id="countdown">${startsIn(me.nextClass)}</span></p>
     <h1>${classTitle()}</h1>
     <p class="lead">${esc(me.thisWeek[0])}</p>
-    <p class="meta">8 - 10 PM ${dot} Mentor: ${esc(me.mentor)} ${dot} The link also comes on WhatsApp</p>
-    <div class="btn-row"><button class="btn" type="button" data-join>Join class</button>${waLink('Pichli class ki recording bhejo', 'Last recording')}</div>`];
+    <p class="meta">8 - 10 PM ${dot} Mentor: ${esc(me.mentor)} ${dot} Roll ${esc(me.roll || '')}</p>
+    <div class="btn-row"><button class="btn" type="button" data-join>Join class</button></div>`];
 
   // Then whatever is waiting on the student, most urgent first, each with its one action.
   const needs = () => {
     const f = me.fees;
     const items = me.assignments.filter((x) => x.status === 'open').map((x) => ({ at: x.due, kind: 'Assignment', title: x.title, meta: 'Due ' + due(x.due), act: '<a class="link" href="#assignments">Open</a>' }));
-    if (f.nextAmount) items.push({ at: f.nextDue, kind: 'Fees', title: inr(f.nextAmount), meta: 'Due ' + due(f.nextDue) + ' ' + dot + ' instalment ' + (f.paidCount + 1) + ' of ' + f.instalments, act: waLink(`Mujhe instalment ${f.paidCount + 1} (${inr(f.nextAmount)}) ka payment link bhejo`, 'Get payment link') });
+    if (f.nextAmount) items.push({ at: f.nextDue, kind: 'Fees', title: inr(f.nextAmount), meta: 'Due ' + due(f.nextDue) + ' ' + dot + ' instalment ' + (f.paidCount + 1) + ' of ' + f.instalments, act: waLink(`Mujhe instalment ${f.paidCount + 1} (${inr(f.nextAmount)}) ka payment link bhejo`, 'Call about this fee') });
     items.sort((p, q) => String(p.at).localeCompare(String(q.at)));
     const waiting = me.assignments.filter((x) => x.status === 'in review').length;
     return ['Needs you' + (items.length ? ` <b class="n">${items.length}</b>` : ''), items.length
@@ -95,7 +96,7 @@
       : `<div class="pair"><span>Paid in full. Thank you.</span><a class="link" href="#fees">View payment schedule</a></div>`];
   };
 
-  const asks = (items) => `<section><h2 class="label">Ask on WhatsApp</h2><div class="asks">${items.map(([q, label, hint]) => `<a href="${wa(q)}" target="_blank" rel="noopener">${label}<span>${hint}</span></a>`).join('')}</div></section>`;
+  const asks = (items) => `<section><h2 class="label">Call Neha</h2><div class="asks">${items.map(([q, label, hint]) => `<a href="${wa()}" title="Say: ${esc(q)}">${label}<span>${hint}</span></a>`).join('')}</div></section>`;
 
   const enrolledPanel = () => `
     <section><h2 class="label">Progress</h2>
@@ -108,7 +109,7 @@
       <blockquote>“${esc(me.lastReview)}”</blockquote>
       <p class="meta">${esc(me.mentor)}, Mentor</p>
     </section>
-    ${asks([['Aaj ki class ka link bhejo', 'Class link', '10 min before'], ['Mujhe ek doubt hai, error paste kar raha hoon', 'A doubt', 'paste the error'], ['Mujhe batch change karna hai', 'Switch batch', 'to a counsellor']])}`;
+    ${asks([['Meri agli class kab hai?', 'Next class', 'any hour'], ['Mujhe mentor se doubt poochna hai', 'A doubt', 'books a mentor slot'], ['Mujhe batch change karna hai', 'Switch batch', 'to a counsellor']])}`;
 
   // ---------- enrolled views ----------
   const ENROLLED = {
@@ -121,19 +122,18 @@
     fees: { title: 'Fees', render: () => {
       const f = me.fees;
       return page(['Fees', f.nextAmount
-        ? `<h1>${inr(f.nextAmount)} due ${due(f.nextDue)}</h1><p class="lead">Instalment ${f.paidCount + 1} of ${f.instalments}</p><div class="btn-row">${waLink(`Mujhe instalment ${f.paidCount + 1} (${inr(f.nextAmount)}) ka payment link bhejo`, 'Get payment link', 'btn')}</div>`
+        ? `<h1>${inr(f.nextAmount)} due ${due(f.nextDue)}</h1><p class="lead">Instalment ${f.paidCount + 1} of ${f.instalments}</p><div class="btn-row">${waLink(`Mujhe instalment ${f.paidCount + 1} (${inr(f.nextAmount)}) ka payment link bhejo`, 'Call about this fee', 'btn')}</div>`
         : `<h1>Paid in full</h1><p class="lead">${inr(f.total)}. Thank you.</p>`],
       ['Payment schedule', `<ul class="rows">
         <li><span class="what">Course fee</span><span class="side">${inr(f.total)}</span></li>
         <li><span class="what">Paid so far</span><span class="side">${inr(f.paid)}</span></li>
         <li><span class="what">Remaining</span><span class="side">${inr(f.total - f.paid)}</span></li>
         <li><span class="what">Instalments paid</span><span class="side">${f.paidCount} of ${f.instalments}</span></li></ul>`],
-      ['Need a different plan?', `<div class="pair"><span>A counsellor handles plan changes, not the bot.</span>${waLink('Fees ke baare mein counsellor se baat karni hai', 'Talk to a counsellor')}</div>`]);
+      ['Need a different plan?', `<div class="pair"><span>A counsellor handles plan changes. Neha books the call.</span>${waLink('Fees ke baare mein counsellor se baat karni hai', 'Talk to a counsellor')}</div>`]);
     } },
-    doubts: { title: 'Doubts', render: () => page(['Doubts', `<h1>Ask ${esc(me.mentor.split(' ')[0])} on WhatsApp</h1><p class="lead">Paste the error. You get an answer in Hinglish, usually within the hour.</p><div class="btn-row">${waLink('Mujhe ek doubt hai', 'Ask a doubt', 'btn')}</div>`],
+    doubts: { title: 'Doubts', render: () => page(['Doubts', `<h1>Book ${esc(me.mentor.split(' ')[0])} for a doubt</h1><p class="lead">Call Neha, say your roll number${me.roll ? ' ' + esc(me.roll) : ''} and pass, and she books a 15 minute slot with your mentor.</p><div class="btn-row">${waLink('Mujhe mentor se doubt poochna hai', 'Call Neha', 'btn')}</div>`],
       ['Quick asks', `<ul class="rows">
         <li><span class="what">Has my assignment been reviewed?</span>${waLink('Mera assignment review hua?', 'Ask')}</li>
-        <li><span class="what">Send the last class recording</span>${waLink('Pichli class ki recording bhejo', 'Ask')}</li>
         <li><span class="what">I want to switch batch</span>${waLink('Mujhe batch change karna hai', 'Ask')}</li></ul>`]) },
   };
 
@@ -141,7 +141,7 @@
   const t = me.track;
   const APPLICANT = {
     home: { title: 'Home', render: () => page(
-      ['Today', `<h1>Free class, Saturday 11 AM</h1><p class="lead">Write and run your first program, live with a batch.</p><p class="meta">90 minutes ${dot} The link comes on WhatsApp an hour before</p><div class="btn-row">${waLink('Mujhe Saturday ki free class ka reminder bhejo', 'Remind me on WhatsApp', 'btn')}</div>`],
+      ['Today', `<h1>Free class, Saturday 11 AM</h1><p class="lead">Write and run your first program, live with a batch.</p><p class="meta">90 minutes ${dot} Neha calls an hour before with the link</p><div class="btn-row">${waLink('Meri Saturday ki free class confirm karo', 'Call Neha to confirm', 'btn')}</div>`],
       ['Your steps', `<ul class="rows">
         <li><span class="what">Account created</span><span class="tag">Done</span></li>
         <li><span class="what">Attend a free class</span><span class="tag warm">Now</span></li>
@@ -150,8 +150,8 @@
       ['Your course', t
         ? `<div class="pair"><span>${esc(t.name)} ${dot} ${t.weeks} weeks</span><a class="link" href="#courses">Change</a></div>`
         : `<div class="pair"><span>You have not picked one yet.</span><a class="link" href="#courses">See courses</a></div>`],
-      t && ['Fees', `<div class="pair"><span>${inr(t.monthly)} a month for ${t.months} months</span>${waLink(`Mujhe ${t.name} mein enrol karna hai`, 'Enrol on WhatsApp')}</div>`]) },
-    courses: { title: 'Courses', render: () => page(['Courses', '<h1>Pick your track</h1><p class="lead">Every track: 3 live classes a week, weekly code review, a mentor on WhatsApp.</p>'], ['All tracks', '<ul class="rows" id="course-rows"><li><span class="what">Loading</span></li></ul>']) },
+      t && ['Fees', `<div class="pair"><span>${inr(t.monthly)} a month for ${t.months} months</span>${waLink(`Mujhe ${t.name} mein enrol karna hai`, 'Call Neha to enrol')}</div>`]) },
+    courses: { title: 'Courses', render: () => page(['Courses', '<h1>Pick your track</h1><p class="lead">Every track: 3 live classes a week, weekly code review, a mentor one call away.</p>'], ['All tracks', '<ul class="rows" id="course-rows"><li><span class="what">Loading</span></li></ul>']) },
   };
   const applicantPanel = () => `
     <section><h2 class="label">Next cohort</h2>
@@ -201,7 +201,7 @@
   flow.addEventListener('click', (e) => {
     if (!e.target.closest('[data-join]')) return;
     const ms = new Date(me.nextClass) - Date.now();
-    toast(ms > 10 * 60 * 1000 ? 'The class link opens 10 minutes before 8 PM. We also send it on WhatsApp.' : 'Opening the class...');
+    toast(ms > 10 * 60 * 1000 ? 'The class link opens 10 minutes before 8 PM. Neha can also read it out on a call.' : 'Opening the class...');
   });
 
   flow.addEventListener('click', (e) => {

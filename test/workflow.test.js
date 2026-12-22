@@ -7,6 +7,7 @@ const path = require('node:path');
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'kg-wf-'));
 process.env.WEBHOOK_SECRET = 'test-secret';
 process.env.COUNSELLOR_PHONE = '919000000009';
+process.env.WHATSAPP_SEND = 'true'; // these tests cover the template path; the voice path has its own tests below
 const kipps = require('../lib/kipps');
 const wf = require('../lib/workflow');
 const { scoreForm, scoreLead, escalationReasons } = require('../lib/scoring');
@@ -139,4 +140,52 @@ test('agent card: random welcome design, booleans sent as text are read as boole
   const png = await fetch(base + new URL(c.media_url).pathname);
   assert.equal(png.status, 200);
   assert.match(png.headers.get('content-type'), /image\/png/);
+});
+
+// ---------- voice first ----------
+const config = require('../lib/config');
+const voiceMode = (url, fn) => async () => {
+  const before = [config.whatsapp.send, config.voice.callWebhookUrl];
+  config.whatsapp.send = false; config.voice.callWebhookUrl = url;
+  try { await fn(); } finally { [config.whatsapp.send, config.voice.callWebhookUrl] = before; }
+};
+const calls = () => kipps.sent.filter((c) => c.path === 'voice-call').map((c) => c.body);
+
+test('voice first: a form lead gets a call from Neha, no template', voiceMode('https://kipps.example/trigger', async () => {
+  const r = await wf.onNewLead({ name: 'Riya', phone: '9876500011', track: 'python', level: 'new' });
+  assert.deepEqual(r.actions, ['contact_saved', 'welcome_call_requested']);
+  assert.deepEqual(templates(), []);
+  assert.equal(calls().length, 1);
+  assert.equal(calls()[0].phone_number, '+919876500011');
+  assert.match(calls()[0].reason, /free .* class/i);
+}));
+
+test('voice first: with no call campaign the contact is tagged call-due', voiceMode('', async () => {
+  const r = await wf.onNewLead({ name: 'Riya', phone: '9876500012', track: 'python', level: 'new' });
+  assert.ok(r.actions.includes('welcome_call_due'));
+  assert.ok(lastContact().tags.includes('call-due'));
+  assert.deepEqual(templates(), []);
+}));
+
+test('voice first: an inbound call is saved as a voice lead, hot goes to a human in the CMS', voiceMode('https://kipps.example/trigger', async () => {
+  await agent('/agent/lead-started', { phone_number: '9876500013', name: 'Kabir', channel: 'voice' });
+  assert.equal(lastContact().custom_fields.lead_channel, 'voice_inbound');
+  kipps.sent.length = 0;
+  const hot = await (await agent('/agent/qualified', { phone_number: '9876500013', name: 'Kabir', track: 'fullstack', budget_fit: 'within', timeline: 'this_week', decision_maker: 'self', asked_for_fees: true })).json();
+  assert.equal(hot.stage, 'with_counsellor');
+  assert.ok(hot.actions.includes('counsellor_flagged_in_cms'));
+  assert.ok(lastContact().tags.includes('needs-human'));
+  assert.deepEqual(templates(), []);
+  assert.equal(calls().length, 0); // they are already on the call
+}));
+
+test('roll and pass log in on the site, and share the lock with the call', async () => {
+  const post = (b) => fetch(base + '/api/auth/roll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+  assert.equal((await post({ roll: '1004', pass: '0000' })).status, 400);
+  const ok = await post({ roll: 'KG-1004', pass: '2941' });
+  assert.equal(ok.status, 200);
+  assert.match(ok.headers.get('set-cookie'), /HttpOnly/i);
+  for (let i = 0; i < 5; i++) await post({ roll: '1005', pass: '0000' });
+  assert.equal((await post({ roll: '1005', pass: '8063' })).status, 429);
+  assert.equal((await (await agent('/agent/student-lookup', { roll_no: '1005', pass: '8063' })).json()).locked, true);
 });

@@ -716,7 +716,7 @@ void main(){
         </div>
         <div class="cta">
           <a class="btn" href="#book" data-pick="${t.id}">Book free class</a>
-          <a class="link" data-wa="${esc(t.name)} course ka syllabus aur fees bhejo">Syllabus on WhatsApp</a>
+          <a class="link" href="tel:+912264233269">Ask Neha on a call</a>
         </div>
       </div></div></div>
     </article>`).join('');
@@ -826,7 +826,7 @@ void main(){
     }
     if (first) { form[first]?.focus?.(); return; }
 
-    // The form says the class link is sent on WhatsApp; submitting is the consent.
+    // The form says Neha will call to confirm; submitting is the consent.
     const payload = {
       name: form.name.value.trim(), phone: digits(form.phone.value), track: form.track.value,
       level: 'new', language: 'hinglish', consent: true,
@@ -841,8 +841,9 @@ void main(){
       const firstName = esc(payload.name.split(/\s+/)[0]);
       const t = tracks.find((x) => x.id === payload.track);
       $('#booked-to').textContent = `+91 ${payload.phone.slice(0, 5)} ${payload.phone.slice(5)}`;
-      $('#preview-text').innerHTML = `Namaste <span class="fill">${firstName}</span>! Kaarigar se Neha.\nAapki free <span class="fill">${esc(t ? t.name : 'coding')}</span> class Saturday, 11 AM par book hai. Link class se 1 ghanta pehle bhejungi.`;
-      $('#open-wa').href = waUrl('Hi! Maine abhi free class book ki hai.');
+      // No call-back set up on the server: the person rings Neha instead.
+      if (!data.callback) $('#booked-line').innerHTML = `Your seat for <b>${esc(t ? t.name : 'the free class')}</b> is held. Call Neha to confirm it.`;
+      $('#preview-text').innerHTML = `Namaste <span class="fill">${firstName}</span>! Kaarigar se Neha.\nShe asks what you want to build, how much you have coded and when you want to start. About two minutes.`;
       form.hidden = true;
       $('#booked').hidden = false;
     } catch (err) {

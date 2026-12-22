@@ -308,3 +308,9 @@ html.hit .demo, html.hit .demo li, html.hit #wa-err, html.hit .dev-note { animat
 }
 /* the photo panel is exactly one screen tall and stays put while a long form scrolls, so its middle is the screen's middle */
 @media (min-width: 940px) { .auth-side, .auth-side.px { position: sticky; top: 0; height: 100vh; align-self: start; } }
+
+/* roll + pass form: the inputs outside a .phone wrapper, and the line under the steps on the photo */
+.phone input:first-child { padding-left: 0; }
+.field + .field { margin-top: 18px; }
+.err:empty { display: none; }
+.side-msg .side-call { margin: 0; font-size: 14px; line-height: 22px; color: rgba(250, 246, 237, .78); }

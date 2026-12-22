@@ -1344,3 +1344,8 @@ main { overflow-x: clip; }
 .hz-ink text { fill: var(--saffron); stroke: none; }
 .hz-ink .hz-trail { stroke: var(--saffron); stroke-width: 3px; stroke-linecap: round; }
 .hz-ink #hz-arc { stroke: none; }
+
+/* ---------- voice first: the admissions line sits under the opening lines ---------- */
+.lede-call { display: block; width: fit-content; margin-top: 18px; font-size: 15px; line-height: 22px; letter-spacing: 0; text-shadow: none; }
+.lede-call b { display: block; font-weight: 600; font-size: 18px; line-height: 26px; letter-spacing: -0.02em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.lede-call span { opacity: .78; }
