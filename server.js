@@ -11,6 +11,7 @@ try { process.loadEnvFile(path.join(__dirname, '.env')); } catch { /* .env is op
 const store = require('./lib/store');
 const auth = require('./lib/auth');
 const { TRACKS, CURRICULUM, COHORT, trackById } = require('./lib/catalog');
+const memory = require('./lib/memory');
 const config = require('./lib/config');
 const kipps = require('./lib/kipps');
 const wf = require('./lib/workflow');
@@ -144,6 +145,8 @@ const AGENT_ROUTES = {
   '/agent/request-call': (b) => wf.requestCall(b),
   '/payments/webhook': async (b) => { const r = await wf.onPaymentReceived(b); store.enroll(b.phone, b.track); return r; },
   '/followups/run': () => wf.runFollowups(),
+  // MEMORY: read what is known about a number, or add a note to it.
+  '/agent/memory': async (b) => { if (b.note) memory.remember(b.phone, { type: 'note', text: b.note, name: b.name }); return b.full === true ? memory.full(b.phone) || {} : memory.recall(b.phone); },
 };
 function agentAuthorized(req, url) {
   if (!config.webhookSecret) return false;
@@ -202,17 +205,30 @@ const server = http.createServer(async (req, res) => {
       if (error) return send(res, 400, { error });
       store.addLead(lead);
       store.upsertApplicant(lead);
+      memory.remember(lead.phone, { type: 'website_form', name: lead.name, text: `Filled the website form for a free ${trackById(lead.track)?.name || lead.track} class. Coding level: ${lead.level}.`, facts: { track: lead.track, level: lead.level, source: 'website form' } });
       // SAVE in Kipps Contacts, score, and send the WhatsApp welcome. Runs after the reply: the lead is
       // already stored here, so a slow or failing Kipps call never holds up or fails the form.
       wf.onNewLead(lead).then((r) => console.log('[lead]', lead.phone, JSON.stringify(r)), (e) => console.error('[lead] Kipps:', e.message));
       return send(res, 200, { ok: true, voice: config.voice.number, callback: Boolean(config.voice.callWebhookUrl) && !config.whatsapp.send });
     }
 
+    // Kipps posts here when a call ends: the summary and transcript go into that caller's memory.
+    if (req.method === 'POST' && p === '/kipps/call-ended') {
+      if (!agentAuthorized(req, url)) return send(res, 401, { error: 'unauthorized' });
+      const raw = await readJson(req);
+      console.log('[call-ended] fields:', Object.keys(raw || {}).join(','), '| data:', Object.keys(raw?.data || {}).join(','));
+      return send(res, 200, memory.fromCall(raw));
+    }
+
     if (req.method === 'POST' && AGENT_ROUTES[p]) {
       if (!agentAuthorized(req, url)) return send(res, 401, { error: 'unauthorized' });
       const body = agentPayload(await readJson(req));
       try {
+        // Read before this request is written down, so a caller's first lookup says "first contact".
+        const known = p === '/agent/student-lookup' && body.phone ? await memory.recall(body.phone) : null;
         const result = await AGENT_ROUTES[p](body);
+        if (p !== '/agent/memory') memory.note(p, body, result);
+        if (known) result.memory = known;
         console.log(p, JSON.stringify(result).slice(0, 300));
         return send(res, 200, result);
       } catch (e) {

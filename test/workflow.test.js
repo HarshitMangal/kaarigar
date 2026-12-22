@@ -130,6 +130,25 @@ test('voice: one phone can ask about any student by roll number, read the catalo
   assert.equal((await (await agent('/agent/request-call', { phone_number: '9812300000' })).json()).called, false);
 });
 
+test('memory: every touch is remembered and read back to the voice agent', async () => {
+  const first = await (await agent('/agent/student-lookup', { phone_number: '9812311111' })).json();
+  assert.equal(first.known, false);
+  assert.equal(first.memory.returning, false);
+  await agent('/agent/book-consultation', { phone_number: '9812311111', name: 'Meera', slot: 'Saturday 11 AM free class', topic: 'track=python; timeline=this_month; budget=within; decides=self; level=new; fees=yes; discount=no' });
+  await agent('/agent/escalate', { phone_number: '9812311111', reason: 'Wants a group plan', summary: 'Three friends want to join together.' });
+  const call = await agent('/kipps/call-ended', { data: { customer_number: '+919812311111', duration: 64, summary: 'Asked about Python fees.', transcript: [{ role: 'user', content: 'Fees kitni hai?' }] } });
+  assert.equal((await call.json()).saved, true);
+  const m = (await (await agent('/agent/student-lookup', { phone_number: '9812311111' })).json()).memory;
+  assert.equal(m.returning, true);
+  assert.equal(m.name, 'Meera');
+  assert.equal(m.known_facts.track, 'python');
+  assert.equal(m.known_facts.needs_human, 'Wants a group plan');
+  assert.ok(m.history.some((h) => /Asked about Python fees/.test(h)));
+  const all = await (await agent('/agent/memory', { phone_number: '9812311111', full: true })).json();
+  assert.ok(all.events.some((e) => e.type === 'call' && /Fees kitni hai/.test(e.detail)));
+  assert.equal((await agent('/kipps/call-ended', {}, 'wrong')).status, 401);
+});
+
 test('agent card: random welcome design, booleans sent as text are read as booleans', async () => {
   const seen = new Set();
   for (let i = 0; i < 40; i++) seen.add((await (await agent('/agent/card', { kind: 'welcome' })).json()).asset_name);

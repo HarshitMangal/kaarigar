@@ -92,3 +92,10 @@ Put that trigger's URL in `KIPPS_CALL_WEBHOOK_URL`. `escalate_to_human` then als
 ## Not called by the agent
 - `POST /payments/webhook` `{ "phone", "track", "amount" }`: payment received. Marks the contact enrolled in Kipps and turns the applicant into a student on the site.
 - `POST /followups/run`: runs the follow-up sweep now (it also runs on a timer).
+
+## Memory
+| Route | What it does |
+|---|---|
+| `/agent/student-lookup` | Its answer now also has `memory`: what is known about the calling number |
+| `/agent/memory` | `{ phone_number }` reads the memory, `{ phone_number, note }` adds a line, `{ phone_number, full: true }` returns every event with call transcripts |
+| `/kipps/call-ended` | Set as the voice agent's webhook URL in Kipps. Saves the call summary and transcript to the caller's memory |
