@@ -826,7 +826,7 @@ void main(){
     }
     if (first) { form[first]?.focus?.(); return; }
 
-    // The form says Neha will call to confirm; submitting is the consent.
+    // The form says to call Neha and that she may call back; submitting is the consent.
     const payload = {
       name: form.name.value.trim(), phone: digits(form.phone.value), track: form.track.value,
       level: 'new', language: 'hinglish', consent: true,
@@ -840,9 +840,8 @@ void main(){
       if (!res.ok) throw new Error(data.error || 'Could not book. Try again.');
       const firstName = esc(payload.name.split(/\s+/)[0]);
       const t = tracks.find((x) => x.id === payload.track);
-      $('#booked-to').textContent = `+91 ${payload.phone.slice(0, 5)} ${payload.phone.slice(5)}`;
-      // No call-back set up on the server: the person rings Neha instead.
-      if (!data.callback) $('#booked-line').innerHTML = `Your seat for <b>${esc(t ? t.name : 'the free class')}</b> is held. Call Neha to confirm it.`;
+      // The person rings Neha: a call-back from Kipps can take long, so the page does not promise one.
+      $('#booked-line').innerHTML = `Your seat for <b>${esc(t ? t.name : 'the free class')}</b> is held. Call Neha on <b>+91 22 6423 3269</b> to confirm it.`;
       $('#preview-text').innerHTML = `Namaste <span class="fill">${firstName}</span>! Kaarigar se Neha.\nShe asks what you want to build, how much you have coded and when you want to start. About two minutes.`;
       form.hidden = true;
       $('#booked').hidden = false;
