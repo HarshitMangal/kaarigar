@@ -147,7 +147,7 @@ const AGENT_ROUTES = {
   '/payments/webhook': async (b) => { const r = await wf.onPaymentReceived(b); store.enroll(b.phone, b.track); return r; },
   '/followups/run': () => wf.runFollowups(),
   // MEMORY: read what is known about a number, or add a note to it.
-  '/agent/memory': async (b) => { if (b.note) memory.remember(b.phone, { type: 'note', text: b.note, name: b.name }); return b.full === true ? memory.full(b.phone) || {} : memory.recall(b.phone); },
+  '/agent/memory': async (b) => { if (b.recent) return memory.recentCalls(Number(b.recent) || 5); if (b.note) memory.remember(b.phone, { type: 'note', text: b.note, name: b.name }); return b.full === true ? memory.full(b.phone) || {} : memory.recall(b.phone); },
 };
 function agentAuthorized(req, url) {
   if (!config.webhookSecret) return false;
