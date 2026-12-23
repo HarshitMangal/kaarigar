@@ -6,6 +6,7 @@ Kaarigar is a made-up live coding school that teaches in Hinglish. "Neha" is its
 
 Live site: https://kaarigar-production.up.railway.app
 Admissions line (Kipps Voice Agent): +91 22 6423 3269
+Demo video (under 5 minutes, English and Hindi captions): https://youtu.be/6jeG1F-tJy0
 
 ![How a lead moves through Kaarigar](docs/architecture.svg)
 
